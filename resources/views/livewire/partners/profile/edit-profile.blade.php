@@ -178,7 +178,7 @@
                                 wire:model.blur="phone_number"
                                 wire:loading.attr="disabled"
                                 wire:target="updateProfile"
-                                placeholder="e.g., CPR/2021/12345">
+                                placeholder="e.g., 0712345678">
 
                             @error('phone_number')
                             <div class="invalid-feedback">
@@ -189,14 +189,14 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-medium">Email <span class="text-danger">*</span></label>
+                            <label class="form-label fw-medium">Primary email <span class="text-danger">*</span></label>
                             <input
-                                type="text"
-                                class="form-control text-uppercase @error('email') is-invalid @enderror"
+                                type="email"
+                                class="form-control @error('email') is-invalid @enderror"
                                 wire:model.blur="email"
                                 wire:loading.attr="disabled"
                                 wire:target="updateProfile"
-                                placeholder="e.g., A123456789X">
+                                placeholder="e.g., owner@example.com">
 
                             @error('email')
                             <div class="invalid-feedback">
@@ -315,229 +315,64 @@
                 </div>
             </div>
 
-            <!-- Document Uploads Card -->
-            <div class="card border-0 shadow-sm mb-4">
+            <section class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3 border-bottom">
-                    <h5 class="fw-bold mb-0">
-                        <i class="fas fa-file-contract text-danger me-2"></i>
-                        Documents & Certificates
-                    </h5>
-                    <p class="text-muted small mt-2 mb-0">Upload PDF, JPG, or PNG files (Max 5MB each)</p>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-image text-primary me-2"></i>Company logo</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row g-4">
-                        <!-- Registration Certificate -->
-                        <div class="col-md-6">
-                            <div class="document-card">
-                                <label class="form-label fw-medium">
-                                    <i class="fas fa-building me-1"></i>
-                                    Registration Certificate
-                                    <span class="text-muted small">(Optional)</span>
-                                </label>
-                                <div class="document-upload-wrapper">
-                                    <input type="file" class="form-control @error('registration_certificate') is-invalid @enderror"
-                                        wire:model="registration_certificate"
-                                        accept=".pdf,.jpg,.jpeg,.png">
-                                    @error('registration_certificate') <div class="invalid-feedback">{{ $message }}</div> @enderror
-
-                                    @if($current_registration_certificate)
-                                    <div class="current-document mt-2 p-2 bg-light rounded">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div class="flex-grow-1">
-                                                <i class="fas fa-check-circle text-success me-1"></i>
-                                                <small>Current: {{ basename($current_registration_certificate) }}</small>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                                wire:click="removeDocument('registration')"
-                                                wire:confirm="Are you sure you want to remove this document?">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    @endif
-
-                                    @if($registration_certificate)
-                                    <div class="mt-2">
-                                        <small class="text-info">
-                                            <i class="fas fa-spinner fa-spin me-1"></i>
-                                            New file selected: {{ $registration_certificate->getClientOriginalName() }}
-                                        </small>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- KRA PIN Certificate -->
-                        <div class="col-md-6">
-                            <div class="document-card">
-                                <label class="form-label fw-medium">
-                                    <i class="fas fa-file-invoice me-1"></i>
-                                    KRA PIN Certificate
-                                    <span class="text-muted small">(Optional)</span>
-                                </label>
-                                <div class="document-upload-wrapper">
-                                    <input type="file" class="form-control @error('pin_certificate') is-invalid @enderror"
-                                        wire:model="pin_certificate"
-                                        accept=".pdf,.jpg,.jpeg,.png">
-                                    @error('pin_certificate') <div class="invalid-feedback">{{ $message }}</div> @enderror
-
-                                    @if($current_pin_certificate)
-                                    <div class="current-document mt-2 p-2 bg-light rounded">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div class="flex-grow-1">
-                                                <i class="fas fa-check-circle text-success me-1"></i>
-                                                <small>Current: {{ basename($current_pin_certificate) }}</small>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                                wire:click="removeDocument('pin')"
-                                                wire:confirm="Are you sure you want to remove this document?">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    @endif
-
-                                    @if($pin_certificate)
-                                    <div class="mt-2">
-                                        <small class="text-info">
-                                            <i class="fas fa-spinner fa-spin me-1"></i>
-                                            New file selected: {{ $pin_certificate->getClientOriginalName() }}
-                                        </small>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Compliance Certificate -->
-                        <div class="col-md-6">
-                            <div class="document-card">
-                                <label class="form-label fw-medium">
-                                    <i class="fas fa-shield-alt me-1"></i>
-                                    Compliance Certificate
-                                    <span class="text-muted small">(Optional)</span>
-                                </label>
-                                <div class="document-upload-wrapper">
-                                    <input type="file" class="form-control @error('compliance_certificate') is-invalid @enderror"
-                                        wire:model="compliance_certificate"
-                                        accept=".pdf,.jpg,.jpeg,.png">
-                                    @error('compliance_certificate') <div class="invalid-feedback">{{ $message }}</div> @enderror
-
-                                    @if($current_compliance_certificate)
-                                    <div class="current-document mt-2 p-2 bg-light rounded">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div class="flex-grow-1">
-                                                <i class="fas fa-check-circle text-success me-1"></i>
-                                                <small>Current: {{ basename($current_compliance_certificate) }}</small>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                                wire:click="removeDocument('compliance')"
-                                                wire:confirm="Are you sure you want to remove this document?">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    @endif
-
-                                    @if($compliance_certificate)
-                                    <div class="mt-2">
-                                        <small class="text-info">
-                                            <i class="fas fa-spinner fa-spin me-1"></i>
-                                            New file selected: {{ $compliance_certificate->getClientOriginalName() }}
-                                        </small>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Insurance Certificate -->
-                        <div class="col-md-6">
-                            <div class="document-card">
-                                <label class="form-label fw-medium">
-                                    <i class="fas fa-umbrella me-1"></i>
-                                    Insurance Certificate
-                                    <span class="text-muted small">(Optional)</span>
-                                </label>
-                                <div class="document-upload-wrapper">
-                                    <input type="file" class="form-control @error('insurance_certificate') is-invalid @enderror"
-                                        wire:model="insurance_certificate"
-                                        accept=".pdf,.jpg,.jpeg,.png">
-                                    @error('insurance_certificate') <div class="invalid-feedback">{{ $message }}</div> @enderror
-
-                                    @if($current_insurance_certificate)
-                                    <div class="current-document mt-2 p-2 bg-light rounded">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div class="flex-grow-1">
-                                                <i class="fas fa-check-circle text-success me-1"></i>
-                                                <small>Current: {{ basename($current_insurance_certificate) }}</small>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                                wire:click="removeDocument('insurance')"
-                                                wire:confirm="Are you sure you want to remove this document?">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    @endif
-
-                                    @if($insurance_certificate)
-                                    <div class="mt-2">
-                                        <small class="text-info">
-                                            <i class="fas fa-spinner fa-spin me-1"></i>
-                                            New file selected: {{ $insurance_certificate->getClientOriginalName() }}
-                                        </small>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Drivers Certificate -->
-                        <div class="col-md-6">
-                            <div class="document-card">
-                                <label class="form-label fw-medium">
-                                    <i class="fas fa-id-card me-1"></i>
-                                    Drivers Certificate
-                                    <span class="text-muted small">(Optional)</span>
-                                </label>
-                                <div class="document-upload-wrapper">
-                                    <input type="file" class="form-control @error('drivers_certificate') is-invalid @enderror"
-                                        wire:model="drivers_certificate"
-                                        accept=".pdf,.jpg,.jpeg,.png">
-                                    @error('drivers_certificate') <div class="invalid-feedback">{{ $message }}</div> @enderror
-
-                                    @if($current_drivers_certificate)
-                                    <div class="current-document mt-2 p-2 bg-light rounded">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div class="flex-grow-1">
-                                                <i class="fas fa-check-circle text-success me-1"></i>
-                                                <small>Current: {{ basename($current_drivers_certificate) }}</small>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                                wire:click="removeDocument('drivers')"
-                                                wire:confirm="Are you sure you want to remove this document?">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    @endif
-
-                                    @if($drivers_certificate)
-                                    <div class="mt-2">
-                                        <small class="text-info">
-                                            <i class="fas fa-spinner fa-spin me-1"></i>
-                                            New file selected: {{ $drivers_certificate->getClientOriginalName() }}
-                                        </small>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+                <div class="card-body d-flex flex-wrap align-items-center gap-4">
+                    <div class="border rounded p-2 d-flex align-items-center justify-content-center"
+                        style="width:112px;height:112px">
+                        @if ($company_logo && !$errors->has('company_logo'))
+                        <img src="{{ $company_logo->temporaryUrl() }}" alt="Selected company logo"
+                            class="w-100 h-100" style="object-fit:contain">
+                        @elseif ($partner->company_logo_path)
+                        <img src="{{ asset('storage/' . $partner->company_logo_path) }}"
+                            alt="Saved company logo"
+                            class="w-100 h-100"
+                            style="object-fit: contain;">
+                        @else
+                        <i class="fas fa-building fa-2x text-muted" aria-hidden="true"></i>
+                        @endif
+                    </div>
+                    <div class="flex-grow-1" wire:key="logo-input-{{ $logoVersion }}">
+                        <label for="company-logo" class="form-label fw-medium">Upload logo</label>
+                        <input id="company-logo" type="file" wire:model="company_logo"
+                            accept="image/jpeg,image/png,image/webp"
+                            class="form-control @error('company_logo') is-invalid @enderror">
+                        @error('company_logo') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="form-text">JPG, PNG or WebP, up to 5 MB. Save your profile to apply the logo.</div>
+                        <span wire:loading wire:target="company_logo" role="status">Uploading logo…</span>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <section class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-envelope text-primary me-2"></i>Notification emails</h5>
+                    <p class="text-muted small mt-2 mb-0">Add people who should receive partner notifications alongside the primary email.</p>
+                </div>
+                <div class="card-body">
+                    @foreach ($notification_emails as $index => $address)
+                    <div class="mb-3" wire:key="recipient-{{ $logoVersion }}-{{ $index }}">
+                        <label class="form-label" for="recipient-{{ $index }}">Additional email {{ $loop->iteration }}</label>
+                        <div class="d-flex gap-2">
+                            <input id="recipient-{{ $index }}" type="email" maxlength="255"
+                                class="form-control @error('notification_emails.'.$index) is-invalid @enderror"
+                                wire:model="notification_emails.{{ $index }}" placeholder="operations@example.com">
+                            <button type="button" class="btn btn-outline-danger"
+                                wire:click="removeNotificationEmail({{ $index }})"
+                                aria-label="Remove email {{ $loop->iteration }}">Remove</button>
+                        </div>
+                        @error('notification_emails.'.$index)
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    @endforeach
+                    <button type="button" class="btn btn-outline-primary" wire:click="addNotificationEmail">
+                        <i class="fas fa-plus me-1"></i>Add email
+                    </button>
+                </div>
+            </section>
 
             <!-- Form Actions -->
             <div class="sticky-footer bg-white border-top py-4 mt-4">
@@ -570,14 +405,7 @@
                             type="submit"
                             class="btn btn-primary btn-gradient"
                             wire:loading.attr="disabled"
-                            wire:target="
-        updateProfile,
-        registration_certificate,
-        pin_certificate,
-        compliance_certificate,
-        insurance_certificate,
-        drivers_certificate
-    ">
+                            wire:target="updateProfile,company_logo">
                             <span wire:loading.remove wire:target="updateProfile">
                                 <i class="fas fa-save me-2"></i>
                                 Update Profile
@@ -699,25 +527,6 @@
         user-select: none;
         font-size: 0.9rem;
         margin-left: 0.5rem;
-    }
-
-    .document-card {
-        padding: 15px;
-        background: #f8f9fa;
-        border-radius: 8px;
-        transition: all 0.3s ease;
-        height: 100%;
-    }
-
-    .document-card:hover {
-        background: #f1f3f5;
-        transform: translateY(-2px);
-    }
-
-    .current-document {
-        background: #e9ecef !important;
-        border-left: 3px solid #28a745;
-        border-radius: 4px;
     }
 
     .form-control:focus,
@@ -859,7 +668,7 @@
     });
 
     document.addEventListener('input', (event) => {
-        if (!event.target.matches('[wire\\:model\\.blur="kra_pin"]')) {
+        if (event.target.getAttribute('wire:model.blur') !== 'kra_pin') {
             return;
         }
 

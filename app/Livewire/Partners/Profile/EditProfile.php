@@ -26,22 +26,12 @@ class EditProfile extends Component
     public $registration_number;
     public $kra_pin;
 
-    // New document uploads
-    public $registration_certificate;
-    public $pin_certificate;
-    public $compliance_certificate;
-    public $insurance_certificate;
-    public $drivers_certificate;
+    public $company_logo;
+    public int $logoVersion = 0;
+    public array $notification_emails = [];
 
     public $phone_number;
     public $email;
-
-    // Existing documents
-    public $current_registration_certificate;
-    public $current_pin_certificate;
-    public $current_compliance_certificate;
-    public $current_insurance_certificate;
-    public $current_drivers_certificate;
 
     // Service areas
     public array $service_towns = [];
@@ -90,40 +80,9 @@ class EditProfile extends Component
                 Rule::unique('users', 'phone_number')->ignore($ownerId),
             ],
 
-            'registration_certificate' => [
-                'nullable',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:5120',
-            ],
-
-            'pin_certificate' => [
-                'nullable',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:5120',
-            ],
-
-            'compliance_certificate' => [
-                'nullable',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:5120',
-            ],
-
-            'insurance_certificate' => [
-                'nullable',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:5120',
-            ],
-
-            'drivers_certificate' => [
-                'nullable',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:5120',
-            ],
+            'company_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'notification_emails' => ['array'],
+            'notification_emails.*' => ['nullable', 'string', 'email', 'max:255', 'distinct:ignore_case'],
 
             'service_towns' => [
                 'nullable',
@@ -153,20 +112,9 @@ class EditProfile extends Component
         'phone_number.required' => 'Please enter the phone number.',
         'phone_number.unique' => 'This phone number is already registered.',
 
-        'registration_certificate.mimes' => 'The registration certificate must be a PDF, JPG, JPEG, or PNG file.',
-        'registration_certificate.max' => 'The registration certificate must not exceed 5MB.',
-
-        'pin_certificate.mimes' => 'The PIN certificate must be a PDF, JPG, JPEG, or PNG file.',
-        'pin_certificate.max' => 'The PIN certificate must not exceed 5MB.',
-
-        'compliance_certificate.mimes' => 'The compliance certificate must be a PDF, JPG, JPEG, or PNG file.',
-        'compliance_certificate.max' => 'The compliance certificate must not exceed 5MB.',
-
-        'insurance_certificate.mimes' => 'The insurance certificate must be a PDF, JPG, JPEG, or PNG file.',
-        'insurance_certificate.max' => 'The insurance certificate must not exceed 5MB.',
-
-        'drivers_certificate.mimes' => 'The drivers certificate must be a PDF, JPG, JPEG, or PNG file.',
-        'drivers_certificate.max' => 'The drivers certificate must not exceed 5MB.',
+        'notification_emails.*.email' => 'Enter a valid notification email address.',
+        'notification_emails.*.distinct' => 'Enter each notification email only once.',
+        'company_logo.max' => 'The company logo must be 5 MB or smaller.',
 
         'service_towns.array' => 'The selected service areas are invalid.',
         'service_towns.*.exists' => 'One of the selected towns is invalid.',
@@ -206,12 +154,12 @@ class EditProfile extends Component
         $this->loadAvailableTowns();
     }
 
-    /**
-     * Clear a field's validation error after the user changes it.
-     */
     public function updated(string $propertyName): void
     {
         $this->resetValidation($propertyName);
+        if ($propertyName === 'company_logo') {
+            $this->validateOnly('company_logo');
+        }
     }
 
     public function loadPartnerData(): void
@@ -227,27 +175,10 @@ class EditProfile extends Component
         $this->email = $this->partner->owner?->email;
         $this->phone_number = $this->partner->owner?->phone_number;
 
-        $this->current_registration_certificate =
-            $this->partner->registration_certificate_path;
-
-        $this->current_pin_certificate =
-            $this->partner->pin_certificate_path;
-
-        $this->current_compliance_certificate =
-            $this->partner->compliance_certificate_path;
-
-        $this->current_insurance_certificate =
-            $this->partner->insurance_certificate_path;
-
-        $this->current_drivers_certificate =
-            $this->partner->drivers_certificate_path;
+        $this->notification_emails = array_values($this->partner->notification_emails ?? []) ?: [''];
 
         $this->verification_status = $this->partner->verification_status;
 
-        /*
-     * Get saved town IDs, then keep only IDs that still exist
-     * in the towns table.
-     */
         $savedTownIds = PartnerTown::query()
             ->where('partner_id', $this->partner->id)
             ->pluck('town_id');
@@ -258,13 +189,23 @@ class EditProfile extends Component
             ->map(fn($id) => (int) $id)
             ->toArray();
     }
+
+    public function addNotificationEmail(): void
+    {
+        $this->notification_emails[] = '';
+    }
+
+    public function removeNotificationEmail(int $index): void
+    {
+        unset($this->notification_emails[$index]);
+        $this->resetValidation('notification_emails.*');
+    }
+
     public function updateProfile(): void
     {
+        abort_unless(Auth::guard('partner')->user()?->partner?->is($this->partner), 403);
         $this->resetValidation();
 
-        /*
-     * Remove town IDs that no longer exist before validation.
-     */
         $this->service_towns = Town::query()
             ->whereIn(
                 'id',
@@ -280,62 +221,48 @@ class EditProfile extends Component
             ->toArray();
 
         try {
+            $this->email = strtolower(trim((string) $this->email));
+            foreach ($this->notification_emails as $index => $address) {
+                if (is_string($address)) {
+                    $this->notification_emails[$index] = strtolower(trim($address));
+                }
+            }
             $validated = $this->validate();
-
-            $newlyStoredFiles = [];
-            $oldFilesToDelete = [];
-
-            $data = [
-                'company_name' => trim($validated['company_name']),
-                'registration_number' => trim($validated['registration_number']),
-                'kra_pin' => strtoupper(trim($validated['kra_pin'])),
-            ];
-
-            $documents = [
-                'registration_certificate' => 'registration_certificate_path',
-                'pin_certificate' => 'pin_certificate_path',
-                'compliance_certificate' => 'compliance_certificate_path',
-                'insurance_certificate' => 'insurance_certificate_path',
-                'drivers_certificate' => 'drivers_certificate_path',
-            ];
-
-            /*
-             * Store the new documents first.
-             *
-             * Existing documents are only deleted after the database update
-             * succeeds, preventing the current file from being lost when the
-             * database update fails.
-             */
-            foreach ($documents as $uploadProperty => $databaseColumn) {
-                if (!$this->{$uploadProperty}) {
-                    continue;
+            $emails = array_filter($validated['notification_emails'], 'filled');
+            foreach ($emails as $index => $address) {
+                if ($address === $this->email) {
+                    throw ValidationException::withMessages([
+                        "notification_emails.$index" => 'The primary email already receives notifications.',
+                    ]);
                 }
+            }
 
-                $newPath = $this->{$uploadProperty}->store(
-                    "documents/partners/{$this->partner->id}",
-                    'public'
-                );
-
-                $newlyStoredFiles[] = $newPath;
-
-                if ($this->partner->{$databaseColumn}) {
-                    $oldFilesToDelete[] = $this->partner->{$databaseColumn};
+            $directory = "partners/{$this->partner->id}/logos";
+            $newLogo = null;
+            if ($this->company_logo) {
+                $newLogo = $this->company_logo->store($directory, 'public');
+                if (!$newLogo) {
+                    throw new \RuntimeException('Logo storage failed.');
                 }
-
-                $data[$databaseColumn] = $newPath;
             }
 
             try {
-                DB::transaction(function () use ($data, $validated) {
-                    $this->partner->update($data);
-                    $this->partner->owner->update([
+                $oldLogo = DB::transaction(function () use ($validated, $emails, $newLogo) {
+                    $partner = $this->partner->newQuery()->lockForUpdate()->findOrFail($this->partner->id);
+                    $oldLogo = $partner->company_logo_path;
+                    $partner->company_name = trim($validated['company_name']);
+                    $partner->registration_number = trim($validated['registration_number']);
+                    $partner->kra_pin = strtoupper(trim($validated['kra_pin']));
+                    $partner->notification_emails = array_values($emails);
+                    if ($newLogo) {
+                        $partner->company_logo_path = $newLogo;
+                    }
+                    $partner->save();
+                    $partner->owner->update([
                         'email' => strtolower(trim($validated['email'])),
                         'phone_number' => trim($validated['phone_number']),
                     ]);
 
-                    /*
-                     * sync-style update using the PartnerTown model.
-                     */
                     PartnerTown::query()
                         ->where('partner_id', $this->partner->id)
                         ->delete();
@@ -357,36 +284,26 @@ class EditProfile extends Component
                                 ->toArray()
                         );
                     }
+
+                    return $oldLogo;
                 });
             } catch (Throwable $exception) {
-                /*
-                 * Remove newly uploaded files when the database transaction
-                 * fails.
-                 */
-                foreach ($newlyStoredFiles as $file) {
-                    Storage::disk('public')->delete($file);
+                if ($newLogo) {
+                    Storage::disk('public')->delete($newLogo);
                 }
-
                 throw $exception;
             }
 
-            /*
-             * The database update succeeded, so the previous files can now
-             * safely be deleted.
-             */
-            foreach ($oldFilesToDelete as $oldFile) {
-                if (Storage::disk('public')->exists($oldFile)) {
-                    Storage::disk('public')->delete($oldFile);
+            if ($newLogo && $oldLogo && $oldLogo !== $newLogo && dirname($oldLogo) === $directory) {
+                try {
+                    Storage::disk('public')->delete($oldLogo);
+                } catch (Throwable $exception) {
+                    report($exception);
                 }
             }
 
-            $this->reset([
-                'registration_certificate',
-                'pin_certificate',
-                'compliance_certificate',
-                'insurance_certificate',
-                'drivers_certificate',
-            ]);
+            $this->reset('company_logo');
+            $this->logoVersion++;
 
             $this->loadPartnerData();
             $this->loadAvailableTowns();
@@ -431,110 +348,9 @@ class EditProfile extends Component
         }
     }
 
-    public function removeDocument(string $documentType): void
-    {
-        $documents = [
-            'registration' => [
-                'database_column' => 'registration_certificate_path',
-                'current_property' => 'current_registration_certificate',
-                'label' => 'Registration certificate',
-            ],
-            'pin' => [
-                'database_column' => 'pin_certificate_path',
-                'current_property' => 'current_pin_certificate',
-                'label' => 'PIN certificate',
-            ],
-            'compliance' => [
-                'database_column' => 'compliance_certificate_path',
-                'current_property' => 'current_compliance_certificate',
-                'label' => 'Compliance certificate',
-            ],
-            'insurance' => [
-                'database_column' => 'insurance_certificate_path',
-                'current_property' => 'current_insurance_certificate',
-                'label' => 'Insurance certificate',
-            ],
-            'drivers' => [
-                'database_column' => 'drivers_certificate_path',
-                'current_property' => 'current_drivers_certificate',
-                'label' => 'Drivers certificate',
-            ],
-        ];
-
-        if (!array_key_exists($documentType, $documents)) {
-            session()->flash('error', 'Invalid document type selected.');
-
-            $this->dispatch(
-                'profile-update-failed',
-                message: 'Invalid document type selected.'
-            );
-
-            return;
-        }
-
-        $document = $documents[$documentType];
-        $databaseColumn = $document['database_column'];
-        $currentProperty = $document['current_property'];
-        $documentLabel = $document['label'];
-
-        try {
-            $path = $this->partner->{$databaseColumn};
-
-            if (!$path) {
-                session()->flash(
-                    'error',
-                    "{$documentLabel} was not found."
-                );
-
-                return;
-            }
-
-            DB::transaction(function () use ($databaseColumn) {
-                $this->partner->update([
-                    $databaseColumn => null,
-                ]);
-            });
-
-            if (Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-            }
-
-            $this->{$currentProperty} = null;
-
-            session()->flash(
-                'success',
-                "{$documentLabel} removed successfully."
-            );
-
-            $this->dispatch(
-                'profile-updated',
-                message: "{$documentLabel} removed successfully."
-            );
-        } catch (Throwable $exception) {
-            Log::error('Partner document removal failed.', [
-                'partner_id' => $this->partner?->id,
-                'document_type' => $documentType,
-                'message' => $exception->getMessage(),
-            ]);
-
-            session()->flash(
-                'error',
-                "{$documentLabel} could not be removed. Please try again."
-            );
-
-            $this->dispatch(
-                'profile-update-failed',
-                message: "{$documentLabel} could not be removed."
-            );
-        }
-    }
 
     public function selectAllTowns(): void
     {
-        /*
-         * Select only the currently displayed results when searching.
-         * Without a search, this selects every town.
-         */
         $this->service_towns = collect($this->service_towns)
             ->merge(collect($this->availableTowns)->pluck('id'))
             ->map(fn($townId) => (int) $townId)
@@ -589,14 +405,8 @@ class EditProfile extends Component
     {
         $this->resetValidation();
 
-        $this->reset([
-            'registration_certificate',
-            'pin_certificate',
-            'compliance_certificate',
-            'insurance_certificate',
-            'drivers_certificate',
-            'searchTerm',
-        ]);
+        $this->reset(['company_logo', 'searchTerm']);
+        $this->logoVersion++;
 
         $this->loadPartnerData();
         $this->loadAvailableTowns();

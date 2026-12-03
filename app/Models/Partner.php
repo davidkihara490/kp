@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPartnerProfile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class Partner extends Model
 {
     /** @use HasFactory<\Database\Factories\PartnerFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, HasPartnerProfile;
 
     protected $fillable = [
         'partner_type',
