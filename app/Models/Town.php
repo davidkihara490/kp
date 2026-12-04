@@ -13,9 +13,13 @@ class Town extends Model
         return $this->belongsTo(SubCounty::class);
     }
 
-    public function pickUpAndDropOffPoint(){
+    public function pickUpAndDropOffPoint()
+    {
         return $this->hasMany(PickUpAndDropOffPoint::class, 'town_id');
     }
+
+    public function zoneTown()
+    {
+        return $this->hasOne(ZoneTown::class, 'town_id', 'id');
+    }
 }
-
-

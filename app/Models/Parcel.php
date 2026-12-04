@@ -266,7 +266,17 @@ class Parcel extends Model
 
     public function senderCounty()
     {
-        return $this->senderTown?->county;
+        return $this->senderTown?->subCounty?->county;
+    }
+
+    public function sourceZone(): ?Zone
+    {
+        return $this->senderTown?->zoneTown?->zone;
+    }
+
+    public function destinationZone(): ?Zone
+    {
+        return $this->receiverTown?->zoneTown?->zone;
     }
     /**
      * Get the receiver's town.
@@ -278,7 +288,7 @@ class Parcel extends Model
 
     public function receiverCounty()
     {
-        return $this->receiverTown?->county;
+        return $this->receiverTown?->subCounty?->county;
     }
 
     /**
@@ -1017,6 +1027,11 @@ class Parcel extends Model
     public function parcelPayouts()
     {
         return $this->hasMany(ParcelPayout::class);
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
     }
 
     public function calculateParcelPayout(

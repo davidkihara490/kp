@@ -21,3 +21,4 @@ class Zone extends Model
         return $this->hasMany(ZoneTown::class);
     }
 }
+

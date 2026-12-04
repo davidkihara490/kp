@@ -200,7 +200,6 @@
 
                                 <td>{{ 250 }}</td>
 
-
                                 <td class="text-center">
                                     <div class="btn-group" role="group">
 
@@ -211,13 +210,13 @@
                                         </a>
                                         @endif
 
-                                        @if(Auth::guard('admin')->user()->can('partner.update'))
+                                        {{-- @if(Auth::guard('admin')->user()->can('partner.update'))
                                         <a href="{{ route('admin.partners.edit', $partner->id) }}"
                                             class="btn btn-sm btn-primary" title="Edit">
                                             <i class="fas fa-edit"></i>
-                                        </a>
+                                        </a> 
 
-                                        @endif
+                                        @endif--}}
                                         @if(Auth::guard('admin')->user()->can('partner.delete'))
                                         <button class="btn btn-sm btn-danger"
                                             wire:click="confirmDelete({{ $partner->id }})"

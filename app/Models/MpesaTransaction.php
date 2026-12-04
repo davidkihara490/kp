@@ -31,6 +31,7 @@ class MpesaTransaction extends Model
         'status',
         'parcel_id',
         'user_id',
+        'user_type',
         'transaction_type',
         'related_id',
         'related_type',

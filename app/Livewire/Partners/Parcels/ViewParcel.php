@@ -7,6 +7,7 @@ use App\Mail\NewParcel;
 use App\Models\Parcel;
 use App\Models\ParcelPayout;
 use App\Models\Partner;
+use App\Models\PartnerRate;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\MpesaService;
@@ -94,6 +95,8 @@ class ViewParcel extends Component
     public $canViewParcelReceiving = false;
 
     public $canViewParcelReceipient = false;
+
+    public $itemPartnerRate = 0;
 
 
     public function startPolling()
@@ -334,6 +337,18 @@ class ViewParcel extends Component
         // Determine user roles and permissions
         $this->determineUserRoles();
         $this->determineParcelRoles();
+        $this->getItemPartnerRate();
+    }
+
+    public function getItemPartnerRate()
+    {
+
+       $this->itemPartnerRate = PartnerRate::where('partner_id', $this->loggedUser->partner->id)
+            ->where('item_id', $this->parcel->item_id)
+            ->where('source_zone_id', $this->parcel->sourceZone()?->id)
+            ->where('destination_zone_id', $this->parcel->destinationZone()?->id)
+            ->first();
+
     }
 
     public function determineParcelRoles()

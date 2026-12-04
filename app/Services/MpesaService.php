@@ -150,7 +150,7 @@ class MpesaService
     /**
      * Send STK Push request to M-Pesa
      */
-    public function stkPush($phone, $amount, $accountReference, $transactionDesc, $parcelId = null, $userId = null)
+    public function stkPush($phone, $amount, $accountReference, $transactionDesc, $parcelId = null, $userId = null, $userType = null)
     {
         try {
             // Step 1: Generate access token
@@ -216,6 +216,7 @@ class MpesaService
                 'raw_response' => $responseData,
                 'parcel_id' => $parcelId,
                 'user_id' => $userId,
+                'user_type' => $userType,
             ]);
 
             // Step 7: Check if request was successful
