@@ -95,7 +95,7 @@ class PickUpAndDropOffPoints extends Component
                       ->orWhere('code', 'like', '%' . $this->search . '%')
                       ->orWhere('address', 'like', '%' . $this->search . '%')
                       ->orWhere('contact_person', 'like', '%' . $this->search . '%')
-                      ->orWhere('contact_phone', 'like', '%' . $this->search . '%');
+                      ->orWhere('contact_phone_number', 'like', '%' . $this->search . '%');
                 });
             })
             ->when($this->status !== 'all', function ($query) {
