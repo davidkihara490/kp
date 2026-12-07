@@ -36,7 +36,9 @@ class AuthController extends Controller
         // Determine whether the login is an email or a phone number
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone_number';
 
-        $user = User::with('partner')->where($field, $login)->first();
+        $user = User::with(['partner', 'parcelHandlingAssistant.partner'])
+            ->where($field, $login)
+            ->first();
 
         if (! $user || ! Hash::check($request->input('password'), $user->password)) {
             return $this->validationError([
@@ -98,7 +100,9 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
 
-        $user = User::with('partner')->where('id', $request->user()->id)->first();
+        $user = User::with(['partner', 'parcelHandlingAssistant.partner'])
+            ->where('id', $request->user()->id)
+            ->first();
 
         return response()->json([
             'status' => true,

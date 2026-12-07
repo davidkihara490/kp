@@ -30,6 +30,19 @@ class UserResource extends JsonResource
             // Partner relation — only included when eager-loaded
             'partner' => $this->whenLoaded('partner', fn () => new PartnerResource($this->partner)),
 
+            // PHAs do not own a Partner row directly: their partner is reached
+            // through the handling-assistant record. Expose the same shape so
+            // clients can scope stations without a second lookup.
+            'parcel_handling_assistant' => $this->whenLoaded('parcelHandlingAssistant', fn () => [
+                'id' => $this->parcelHandlingAssistant->id,
+                'status' => $this->parcelHandlingAssistant->status,
+                'partner' => $this->when(
+                    $this->parcelHandlingAssistant->relationLoaded('partner')
+                        && $this->parcelHandlingAssistant->partner,
+                    fn () => new PartnerResource($this->parcelHandlingAssistant->partner),
+                ),
+            ]),
+
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
