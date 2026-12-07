@@ -10,6 +10,7 @@ use App\Models\Parcel;
 use App\Models\PickUpAndDropOffPoint;
 use App\Services\ParcelApi\BookingOptions;
 use App\Services\ParcelApi\CreateBooking;
+use App\Services\SMSService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 class ParcelBookingController extends Controller
 {
+    public function __construct(private SMSService $sms) {}
+
     public function index(Request $request)
     {
         $data = $request->validate([
@@ -138,6 +141,23 @@ class ParcelBookingController extends Controller
             $p->assigned_by = $user->id;
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $this->record($p, $user, Parcel::STATUS_ASSIGNED, $station, 'Driver assigned', $code);
+
+            // The driver needs this code at handover. Send it directly so the
+            // transport partner does not have to relay it manually.
+            try {
+                $this->sms->sendDriverAssignmentSMS(
+                    formatKenyaNumber($driver->phone_number),
+                    $driver->full_name,
+                    $p->parcel_id,
+                    $p->senderTown?->name ?? '',
+                    $p->receiverTown?->name ?? '',
+                    $code
+                );
+            } catch (\Throwable $e) {
+                // Assignment is already committed — never fail it over SMS.
+                Log::warning('Driver assignment SMS failed: ' . $e->getMessage());
+            }
+
             return ['driver_code' => $code];
         });
     }
