@@ -139,17 +139,11 @@ class ParcelBookingController extends Controller
 
     public function releaseToDriver(Request $request, int $parcel)
     {
-        $data = $request->validate(['driver_code' => 'required|string|size:6']);
-        return $this->transition($request, $parcel, function ($p, $partner, $user) use ($data) {
+        return $this->transition($request, $parcel, function ($p, $partner, $user) {
             abort_unless($p->current_status === Parcel::STATUS_ASSIGNED, 409, 'Parcel is not assigned.');
             $assignment = $p->statuses()->reorder('id', 'desc')->firstOrFail();
             $this->requireStation($user, $partner, $assignment->current_location);
-            abort_unless($assignment->status === Parcel::STATUS_ASSIGNED && $assignment->driver_id && !$assignment->otp_verified, 409);
-            if (!hash_equals((string) $assignment->otp, $data['driver_code'])) {
-                throw ValidationException::withMessages(['driver_code' => 'Incorrect driver handover code.']);
-            }
-            $assignment->otp_verified = true;
-            $assignment->save();
+            abort_unless($assignment->status === Parcel::STATUS_ASSIGNED && $assignment->driver_id, 409);
             $p->driver_id = $assignment->driver_id;
             $this->record($p, $user, Parcel::STATUS_IN_TRANSIT, $assignment->current_location, 'Released to assigned driver');
             $p->parcelPayouts()->where('type', 'pickup-dropoff')->where('origin_id', $assignment->current_location)
