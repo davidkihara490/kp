@@ -133,8 +133,6 @@ class ParcelBookingController extends Controller
             $driver = BookingOptions::active($partner->drivers())->findOrFail($data['driver_id']);
             $station = $p->current_status === Parcel::STATUS_WAREHOUSE ? $p->warehouse_id : $p->sender_pick_up_drop_off_point_id;
             $p->driver_id = $driver->id;
-            $p->assigned_at = now();
-            $p->assigned_by = $user->id;
             $this->record($p, $user, Parcel::STATUS_ASSIGNED, $station, 'Driver assigned');
         });
     }
