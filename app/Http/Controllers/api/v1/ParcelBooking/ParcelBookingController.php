@@ -126,17 +126,13 @@ class ParcelBookingController extends Controller
 
     public function assignDriver(Request $request, int $parcel)
     {
-        $data = $request->validate(['driver_id' => 'required|integer', 'vehicle_id' => 'nullable|integer']);
+        $data = $request->validate(['driver_id' => 'required|integer']);
         return $this->transition($request, $parcel, function ($p, $partner, $user) use ($data) {
             abort_unless($user->user_type === 'transport' && (string) $p->transport_partner_id === (string) $partner->id, 403);
             abort_unless(in_array($p->current_status, [Parcel::STATUS_BOOKED, Parcel::STATUS_WAREHOUSE], true), 409, 'Parcel is not awaiting assignment.');
             $driver = BookingOptions::active($partner->drivers())->findOrFail($data['driver_id']);
-            if (isset($data['vehicle_id'])) {
-                $partner->fleets()->findOrFail($data['vehicle_id']);
-            }
             $station = $p->current_status === Parcel::STATUS_WAREHOUSE ? $p->warehouse_id : $p->sender_pick_up_drop_off_point_id;
             $p->driver_id = $driver->id;
-            $p->vehicle_id = $data['vehicle_id'] ?? null;
             $p->assigned_at = now();
             $p->assigned_by = $user->id;
             $this->record($p, $user, Parcel::STATUS_ASSIGNED, $station, 'Driver assigned');
