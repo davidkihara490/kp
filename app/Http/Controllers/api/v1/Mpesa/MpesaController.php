@@ -29,7 +29,7 @@ class MpesaController extends Controller
             'account_reference' => 'required|string|max:20',
             'transaction_desc' => 'required|string|max:100',
             'parcel_id' => 'required|integer|exists:parcels,id',
-            'user_id' => 'required|integer|exists:parcels,id',
+            'user_id' => 'required|integer|exists:users,id',
             'user_type' => 'nullable|string',
 
         ]);
@@ -45,7 +45,7 @@ class MpesaController extends Controller
         try {
             $result = $this->mpesaService->stkPush(
                 $request->phone_number,
-                1, // $request->amount
+                $request->amount,
                 $request->account_reference,
                 $request->transaction_desc,
                 $request->parcel_id,
