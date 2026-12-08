@@ -108,6 +108,13 @@ class BookedParcelResource extends JsonResource
             'updated_at',
         ]);
 
+        // Assigned driver details so downstream stations (PUDO/PHA) can show
+        // who is collecting the parcel without needing a handover code.
+        $driver = $parcel->currentDriver();
+        $fields['driver'] = $driver
+            ? (new DriverResource($driver))->resolve($request)
+            : null;
+
         $fields['images'] = [];
         $paths = self::paths($parcel);
         if ($paths !== []) {
