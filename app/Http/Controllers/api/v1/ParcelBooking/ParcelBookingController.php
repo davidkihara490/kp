@@ -36,6 +36,10 @@ class ParcelBookingController extends Controller
         ]);
         $partner = $this->partner($request);
         $query = $this->visible($request, $partner);
+        // Transport partners must not see unpaid parcels.
+        if ($request->user()->user_type === 'transport') {
+            $query->where('payment_status', 'paid');
+        }
         if (isset($data['direction'])) {
             $column = $data['direction'] === 'incoming' ? 'delivery_partner_id' : 'sender_partner_id';
             $query->where($column, $partner->id);
@@ -124,29 +128,50 @@ class ParcelBookingController extends Controller
         });
     }
 
-    public function assignDriver(Request $request, int $parcel)
-    {
-        $data = $request->validate(['driver_id' => 'required|integer']);
-        return $this->transition($request, $parcel, function ($p, $partner, $user) use ($data) {
-            abort_unless($user->user_type === 'transport' && (string) $p->transport_partner_id === (string) $partner->id, 403);
-            abort_unless(in_array($p->current_status, [Parcel::STATUS_BOOKED, Parcel::STATUS_WAREHOUSE], true), 409, 'Parcel is not awaiting assignment.');
-            $driver = BookingOptions::active($partner->drivers())->findOrFail($data['driver_id']);
-            $station = $p->current_status === Parcel::STATUS_WAREHOUSE ? $p->warehouse_id : $p->sender_pick_up_drop_off_point_id;
-            $p->driver_id = $driver->id;
-            $this->record($p, $user, Parcel::STATUS_ASSIGNED, $station, 'Driver assigned');
-        });
-    }
+    // DISABLED (direct PUDO dispatch): the transport partner no longer assigns
+    // a driver. The origin PUDO records the driver's details at dispatch time.
+    // Kept commented for reference / easy rollback — do not delete yet.
+    // public function assignDriver(Request $request, int $parcel)
+    // {
+    //     $data = $request->validate(['driver_id' => 'required|integer']);
+    //     return $this->transition($request, $parcel, function ($p, $partner, $user) use ($data) {
+    //         abort_unless($user->user_type === 'transport' && (string) $p->transport_partner_id === (string) $partner->id, 403);
+    //         abort_unless(in_array($p->current_status, [Parcel::STATUS_BOOKED, Parcel::STATUS_WAREHOUSE], true), 409, 'Parcel is not awaiting assignment.');
+    //         $driver = BookingOptions::active($partner->drivers())->findOrFail($data['driver_id']);
+    //         $station = $p->current_status === Parcel::STATUS_WAREHOUSE ? $p->warehouse_id : $p->sender_pick_up_drop_off_point_id;
+    //         $p->driver_id = $driver->id;
+    //         $this->record($p, $user, Parcel::STATUS_ASSIGNED, $station, 'Driver assigned');
+    //     });
+    // }
 
+    /// Origin PUDO hands a fully paid parcel to a driver by recording the
+    /// driver's details itself (name, phone, optional ID number). No transport
+    /// partner assignment step is required.
     public function releaseToDriver(Request $request, int $parcel)
     {
-        return $this->transition($request, $parcel, function ($p, $partner, $user) {
-            abort_unless($p->current_status === Parcel::STATUS_ASSIGNED, 409, 'Parcel is not assigned.');
-            $assignment = $p->statuses()->reorder('id', 'desc')->firstOrFail();
-            $this->requireStation($user, $partner, $assignment->current_location);
-            abort_unless($assignment->status === Parcel::STATUS_ASSIGNED && $assignment->driver_id, 409);
-            $p->driver_id = $assignment->driver_id;
-            $this->record($p, $user, Parcel::STATUS_IN_TRANSIT, $assignment->current_location, 'Released to assigned driver');
-            $p->parcelPayouts()->where('type', 'pickup-dropoff')->where('origin_id', $assignment->current_location)
+        $data = $request->validate([
+            'driver_name' => 'required|string|max:255',
+            'driver_phone' => 'required|string|max:50',
+            'driver_id_number' => 'nullable|string|max:100',
+        ]);
+        return $this->transition($request, $parcel, function ($p, $partner, $user) use ($data) {
+            // A booked (or warehouse-bound) parcel that is fully paid is ready.
+            abort_unless(in_array($p->current_status, [Parcel::STATUS_BOOKED, Parcel::STATUS_WAREHOUSE], true), 409, 'Parcel is not ready for dispatch.');
+            abort_unless($p->payment_status === 'paid', 409, 'Parcel is not fully paid.');
+            $station = $p->current_status === Parcel::STATUS_WAREHOUSE
+                ? $p->warehouse_id
+                : $p->sender_pick_up_drop_off_point_id;
+            $this->requireStation($user, $partner, $station);
+
+            $p->dispatch_driver_name = $data['driver_name'];
+            $p->dispatch_driver_phone = $data['driver_phone'];
+            $p->dispatch_driver_id_number = $data['driver_id_number'] ?? null;
+
+            $note = 'Dispatched to driver ' . $data['driver_name']
+                . ' (' . $data['driver_phone'] . ')'
+                . (!empty($data['driver_id_number']) ? ' ID ' . $data['driver_id_number'] : '');
+            $this->record($p, $user, Parcel::STATUS_IN_TRANSIT, $station, $note);
+            $p->parcelPayouts()->where('type', 'pickup-dropoff')->where('origin_id', $station)
                 ->where('status', 'pending')->update(['status' => 'approved']);
         });
     }
@@ -156,7 +181,10 @@ class ParcelBookingController extends Controller
         return $this->transition($request, $parcel, function ($p, $partner, $user) {
             abort_unless($p->current_status === Parcel::STATUS_IN_TRANSIT, 409, 'Parcel is not in transit.');
             $leg = $p->statuses()->reorder('id', 'desc')->firstOrFail();
-            abort_unless($leg->status === Parcel::STATUS_IN_TRANSIT && $leg->driver_id, 409);
+            // Direct dispatch records the driver as free-text details, so there
+            // is no registered driver_id on the leg — only require the status.
+            // (formerly: abort_unless($leg->status === Parcel::STATUS_IN_TRANSIT && $leg->driver_id, 409);)
+            abort_unless($leg->status === Parcel::STATUS_IN_TRANSIT, 409);
             $warehouseLeg = $p->delivery_flow === 'warehouse' && (string) $leg->current_location === (string) $p->sender_pick_up_drop_off_point_id;
 
             Log::info('DD' . $warehouseLeg);

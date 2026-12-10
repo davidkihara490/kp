@@ -106,7 +106,17 @@ class BookedParcelResource extends JsonResource
             'days_in_transit',
             'created_at',
             'updated_at',
+            'dispatch_driver_name',
+            'dispatch_driver_phone',
+            'dispatch_driver_id_number',
         ]);
+
+        // Driver details recorded at dispatch time by the origin PUDO.
+        $fields['dispatch_driver'] = [
+            'name' => $parcel->dispatch_driver_name,
+            'phone' => $parcel->dispatch_driver_phone,
+            'id_number' => $parcel->dispatch_driver_id_number,
+        ];
 
         // Assigned driver details so downstream stations (PUDO/PHA) can show
         // who is collecting the parcel without needing a handover code.
