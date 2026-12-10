@@ -167,6 +167,16 @@ class MpesaService
             $timestamp = date('YmdHis');
             $password = $this->generatePassword($timestamp);
 
+            Log::info('Outgoing STK Payload', [
+                'BusinessShortCode' => $this->shortcode,
+                'TransactionType' => config('services.mpesa.transaction_type', 'CustomerPayBillOnline'),
+                'Amount' => $amount,
+                'PartyA' => $phone,
+                'PartyB' => $this->shortcode,
+                'PhoneNumber' => $phone,
+                'AccountReference' => substr($accountReference, 0, 12),
+            ]);
+
             // Step 4: Prepare STK Push payload
             $payload = [
                 'BusinessShortCode' => (int) $this->shortcode,
@@ -419,9 +429,6 @@ class MpesaService
                             $this->updateParcelPaymentStatus($transaction->parcel_id);
                         }
                     }
-
-
-                    
                 }
             }
 

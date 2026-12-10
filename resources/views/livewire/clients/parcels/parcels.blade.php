@@ -258,7 +258,11 @@
         <!-- Parcel Detail Modal -->
         @if($showParcelDetail && $selectedParcel)
         <div class="modal-overlay" wire:click.self="closeParcelDetail">
-            <div class="modal-content modal-lg animate-fade-up">
+            @php
+                $outstanding = max(0, (float) $selectedParcel->total_amount - (float) $selectedParcel->payments->where('status', 'completed')->sum('amount'));
+                $canPay = !in_array($selectedParcel->payment_status, ['paid', 'refunded'], true) && $outstanding > 0;
+            @endphp
+            <div class="modal-content modal-lg animate-fade-up parcel-detail-modern" role="dialog" aria-modal="true" aria-label="Parcel details">
                 <div class="modal-header">
                     <div class="modal-header-info">
                         <h5 class="modal-title fw-bold">
@@ -333,6 +337,19 @@
                             </div>
                         </div>
 
+                        @if($canPay)
+                        <div class="parcel-pay-banner mb-4">
+                            <div class="parcel-pay-icon"><i class="bi bi-wallet2"></i></div>
+                            <div class="flex-grow-1">
+                                <div class="parcel-pay-label">Payment required</div>
+                                <div class="parcel-pay-amount">KSh {{ number_format($outstanding, 2) }}</div>
+                                <small>Complete your parcel payment securely via M-Pesa.</small>
+                            </div>
+                            <button type="button" class="btn btn-success px-4" wire:click="openPaymentModal" wire:loading.attr="disabled" wire:target="openPaymentModal">
+                                <i class="bi bi-phone me-2"></i>Pay Now
+                            </button>
+                        </div>
+                        @endif
                         <!-- Parcel Details Grid -->
                         <div class="detail-grid">
                             <div class="detail-section">
@@ -395,14 +412,6 @@
                                     <span class="label">Package Type</span>
                                     <span class="value">{{ ucfirst($selectedParcel->package_type) }}</span>
                                 </div>
-                                <div class="detail-row">
-                                    <span class="label">Weight</span>
-                                    <span class="value">{{ $selectedParcel->weight }} {{ $selectedParcel->weight_unit ?? 'kg' }}</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="label">Dimensions</span>
-                                    <span class="value">{{ $selectedParcel->parcel_dimensions ?? 'N/A' }}</span>
-                                </div>
                                 @if($selectedParcel->content_description)
                                 <div class="detail-row">
                                     <span class="label">Description</span>
@@ -421,14 +430,6 @@
                                 <h6 class="fw-bold text-info">
                                     <i class="bi bi-info-circle me-2"></i>Additional Info
                                 </h6>
-                                <div class="detail-row">
-                                    <span class="label">Booking Type</span>
-                                    <span class="value">{{ ucfirst($selectedParcel->booking_type ?? 'N/A') }}</span>
-                                </div>
-                                <div class="detail-row">
-                                    <span class="label">Booking Source</span>
-                                    <span class="value">{{ ucfirst($selectedParcel->booking_source ?? 'N/A') }}</span>
-                                </div>
                                 <div class="detail-row">
                                     <span class="label">Created</span>
                                     <span class="value">{{ $selectedParcel->created_at->format('M d, Y h:i A') }}</span>
@@ -471,7 +472,7 @@
                             </div>
 
                             <!-- Payment Button -->
-                            @if($selectedParcel->payment_status !== 'paid')
+                            @if($canPay)
                             <div class="text-center mb-4">
                                 <button class="btn btn-primary btn-lg px-5" wire:click="openPaymentModal">
                                     <i class="bi bi-credit-card me-2"></i>
@@ -479,55 +480,6 @@
                                 </button>
                             </div>
                             @endif
-
-                            <!-- Payment Breakdown -->
-                            <div class="payment-breakdown mb-4">
-                                <h6 class="fw-bold mb-3"><i class="bi bi-receipt me-2"></i>Payment Breakdown</h6>
-                                <div class="breakdown-item">
-                                    <span>Base Price</span>
-                                    <span>KSh {{ number_format($selectedParcel->base_price ?? 0, 2) }}</span>
-                                </div>
-                                @if($selectedParcel->weight_charge)
-                                <div class="breakdown-item">
-                                    <span>Weight Charge</span>
-                                    <span>KSh {{ number_format($selectedParcel->weight_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel->distance_charge)
-                                <div class="breakdown-item">
-                                    <span>Distance Charge</span>
-                                    <span>KSh {{ number_format($selectedParcel->distance_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel->insurance_charge)
-                                <div class="breakdown-item">
-                                    <span>Insurance Charge</span>
-                                    <span>KSh {{ number_format($selectedParcel->insurance_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel->special_handling_charge)
-                                <div class="breakdown-item">
-                                    <span>Special Handling</span>
-                                    <span>KSh {{ number_format($selectedParcel->special_handling_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel->tax_amount)
-                                <div class="breakdown-item">
-                                    <span>Tax</span>
-                                    <span>KSh {{ number_format($selectedParcel->tax_amount, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel->discount_amount)
-                                <div class="breakdown-item text-success">
-                                    <span>Discount</span>
-                                    <span>-KSh {{ number_format($selectedParcel->discount_amount, 2) }}</span>
-                                </div>
-                                @endif
-                                <div class="breakdown-total">
-                                    <span class="fw-bold">Total</span>
-                                    <span class="fw-bold text-primary">KSh {{ number_format($selectedParcel->total_amount ?? 0, 2) }}</span>
-                                </div>
-                            </div>
 
                             <!-- Payment History -->
                             @if($selectedParcel->payments && $selectedParcel->payments->count() > 0)
@@ -671,7 +623,7 @@
             <!-- Payment Modal -->
             @if($showPaymentModal)
             <div class="modal-overlay" wire:click.self="closePaymentModal">
-                <div class="modal-content modal-lg animate-fade-up" style="max-width: 600px;">
+                <div class="modal-content modal-lg animate-fade-up parcel-payment-modern" style="max-width: 600px;" role="dialog" aria-modal="true" aria-label="Make payment">
                     <div class="modal-header">
                         <div class="modal-header-info">
                             <h5 class="modal-title fw-bold">
@@ -706,8 +658,8 @@
                         <!-- Payment Details -->
                         <div class="payment-summary mb-4">
                             <div class="payment-total-card">
-                                <div class="payment-total-label">Total Amount</div>
-                                <div class="payment-total-value">KSh {{ number_format($selectedParcel?->total_amount ?? 0, 2) }}</div>
+                                <div class="payment-total-label">Total Payable</div>
+                                <div class="payment-total-value">KSh {{ number_format($outstanding, 2) }}</div>
                                 <div class="payment-status-label">
                                     @php
                                     $paymentBadge = $this->getPaymentStatusBadge($selectedParcel?->payment_status ?? 'pending');
@@ -718,58 +670,11 @@
                                     </span>
                                 </div>
                             </div>
-                            <div class="payment-breakdown">
-                                <h6 class="fw-bold mb-2">Payment Breakdown</h6>
-                                <div class="breakdown-item">
-                                    <span>Base Price</span>
-                                    <span>KSh {{ number_format($selectedParcel?->base_price ?? 0, 2) }}</span>
-                                </div>
-                                @if($selectedParcel?->weight_charge)
-                                <div class="breakdown-item">
-                                    <span>Weight Charge</span>
-                                    <span>KSh {{ number_format($selectedParcel->weight_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel?->distance_charge)
-                                <div class="breakdown-item">
-                                    <span>Distance Charge</span>
-                                    <span>KSh {{ number_format($selectedParcel->distance_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel?->insurance_charge)
-                                <div class="breakdown-item">
-                                    <span>Insurance Charge</span>
-                                    <span>KSh {{ number_format($selectedParcel->insurance_charge, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel?->tax_amount)
-                                <div class="breakdown-item">
-                                    <span>Tax</span>
-                                    <span>KSh {{ number_format($selectedParcel->tax_amount, 2) }}</span>
-                                </div>
-                                @endif
-                                @if($selectedParcel?->discount_amount)
-                                <div class="breakdown-item text-success">
-                                    <span>Discount</span>
-                                    <span>-KSh {{ number_format($selectedParcel->discount_amount, 2) }}</span>
-                                </div>
-                                @endif
-                                <div class="breakdown-total">
-                                    <span class="fw-bold">Total</span>
-                                    <span class="fw-bold text-primary">KSh {{ number_format($selectedParcel?->total_amount ?? 0, 2) }}</span>
-                                </div>
-                            </div>
                         </div>
 
                         <!-- Payment Form -->
-                        @if($selectedParcel?->payment_status !== 'paid')
+                        @if($canPay)
                         <form wire:submit.prevent="processPayment">
-                            <div class="mb-3">
-                                <label class="form-label">Amount (KES) <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control" wire:model="paymentAmount" min="1" step="1" required readonly>
-                                <small class="text-muted">Enter the amount you want to pay</small>
-                            </div>
-
                             <div class="mb-3">
                                 <label class="form-label">Payment Method <span class="text-danger">*</span></label>
                                 <select class="form-select" wire:model="paymentMethod">
@@ -815,7 +720,7 @@
                                 </div>
                                 <div class="manual-step">
                                     <span class="step-num">4</span>
-                                    <span>Enter Amount <strong class="text-primary">KSh {{ number_format($selectedParcel?->total_amount ?? 0, 2) }}</strong></span>
+                                    <span>Enter Amount <strong class="text-primary">KSh {{ number_format($outstanding, 2) }}</strong></span>
                                 </div>
                                 <div class="manual-step">
                                     <span class="step-num">5</span>
@@ -831,8 +736,8 @@
                         <div class="payment-completed">
                             <div class="text-center py-4">
                                 <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
-                                <h5 class="fw-bold mt-3">Payment Completed</h5>
-                                <p class="text-muted">This parcel has been paid for successfully.</p>
+                                <h5 class="fw-bold mt-3">{{ $selectedParcel->payment_status === 'paid' ? 'Payment Completed' : 'No Payment Due' }}</h5>
+                                <p class="text-muted">{{ $selectedParcel->payment_status === 'paid' ? 'This parcel has been paid for successfully.' : 'No payment is currently due.' }}</p>
                             </div>
                         </div>
                         @endif
@@ -1998,6 +1903,25 @@
                     font-size: 0.85rem;
                 }
             }
-        </style>
+        
+            .parcel-detail-modern, .parcel-payment-modern { border: 0; box-shadow: 0 28px 90px #052e2555; }
+            .parcel-detail-modern .modal-header, .parcel-payment-modern .modal-header { background: linear-gradient(120deg,#064e3b,#008f40); color: white; padding: 24px 28px; }
+            .parcel-detail-modern .modal-header .text-primary, .parcel-payment-modern .modal-header .text-primary { color: white !important; }
+            .parcel-detail-modern .modal-header .btn-close, .parcel-payment-modern .modal-header .btn-close { filter: invert(1) grayscale(1) brightness(2); }
+            .parcel-detail-modern .parcel-id-display, .parcel-payment-modern .parcel-id-display { background: #ffffff24; color: white; padding: 6px 12px; }
+            .parcel-detail-modern .modal-body, .parcel-payment-modern .modal-body { background: #f5f8f6; }
+            .parcel-detail-modern .modal-tabs { background: white; padding-top: 8px; }
+            .parcel-detail-modern .route-summary { background: white; border: 1px solid #dce9e1; border-radius: 18px; box-shadow: 0 4px 16px #123c2510; }
+            .parcel-detail-modern .detail-section { background: white; border: 1px solid #dce9e1; border-radius: 16px; padding: 20px; }
+            .parcel-detail-modern .detail-row .value { overflow-wrap: anywhere; }
+            .parcel-pay-banner { display: flex; align-items: center; gap: 16px; padding: 20px; background: #e9f8ee; border: 1px solid #a8dcb9; border-radius: 16px; color: #14532d; }
+            .parcel-pay-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; background: #008f40; color: white; border-radius: 14px; font-size: 24px; }
+            .parcel-pay-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+            .parcel-pay-amount { font-size: 1.65rem; font-weight: 800; }
+            .parcel-pay-banner .btn { background: #008f40; border-color: #008f40; border-radius: 10px; font-weight: 700; white-space: nowrap; }
+            .parcel-payment-modern .payment-total-card { background: #e9f8ee; color: #14532d; border: 1px solid #a8dcb9; border-radius: 16px; padding: 24px; text-align: center; }
+            .parcel-payment-modern .payment-total-value { font-size: 2rem; font-weight: 800; }
+            @media(max-width: 576px) { .parcel-pay-banner { flex-wrap: wrap; padding: 16px; } .parcel-pay-banner .btn { width: 100%; } .parcel-detail-modern .modal-header, .parcel-payment-modern .modal-header { padding: 18px; } }
+</style>
     </div>
 </div>

@@ -7,7 +7,7 @@ use App\Models\ParcelStatus;
 use App\Models\ParcelPickUp;
 use App\Models\User;
 use App\Models\Driver;
-use App\Models\ParcelPayout;
+use App\Mdels\ParcelPayout;
 use App\Models\Partner;
 use App\Models\PickUpAndDropOffPoint;
 use App\Models\TransportPartner;

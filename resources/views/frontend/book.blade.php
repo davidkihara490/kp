@@ -1243,13 +1243,7 @@
                 ${itemsHtml || '<div class="text-muted">No items</div>'}
             </div>
             <div class="review-card">
-                <h6><i class="bi bi-cash-coin me-1"></i> Price breakdown</h6>
-                <div class="review-row"><span class="label">Courier price</span><span>${money(totals.courier_price)}</span></div>
-                <div class="review-row"><span class="label">PUDO fees</span><span>${money(totals.pudo_amount)}</span></div>
-                <div class="review-row"><span class="label">Transport fees</span><span>${money(totals.transport_fee)}</span></div>
-                <div class="review-row"><span class="label">Platform fees</span><span>${money(totals.platform_amount)}</span></div>
-                <div class="review-row"><span class="label">Insurance</span><span>${money(totals.insurance)}</span></div>
-                <div class="review-row"><span class="label">Tax</span><span>${money(totals.tax_amount)}</span></div>
+                <h6><i class="bi bi-cash-coin me-1"></i>Cost</h6>
                 <div class="review-row total"><span>Total</span><span>${money(totals.total)}</span></div>
             </div>`;
             }

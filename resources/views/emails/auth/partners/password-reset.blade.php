@@ -120,7 +120,6 @@
 
         <div class="footer">
             <p>© {{ date('Y') }} PUDO Express. All rights reserved.</p>
-            <p>This email was sent to {{ __('admin@karibuparcels.com') }} regarding your PUDO Express Partner account.</p>
             <p>For assistance, contact our support team.</p>
         </div>
     </div>

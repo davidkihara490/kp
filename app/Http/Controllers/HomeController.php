@@ -375,7 +375,7 @@ class HomeController extends Controller
             'message' => 'required|string',
         ]);
 
-        $toEmail = 'davidkihara490@gmail.com';
+        $toEmail = 'hello@pudo.express';
 
         Mail::raw(
             "Name: {$request->name}\n" .

@@ -752,11 +752,6 @@ class ViewParcel extends Component
 
     public function render()
     {
-        Log::info('Rendering ViewParcel', [
-            'parcel_id' => $this->parcelId,
-            'active_tab' => $this->activeTab
-        ]);
-
         return view('livewire.partners.parcels.view-parcel', [
             'parcel' => $this->parcel,
             'payments' => $this->getPayments(),

@@ -4,6 +4,15 @@
             <!-- Header Section with Gradient -->
             <div class="page-header mb-4">
                 <div class="header-content">
+
+                @if($partnerType == "pickup-dropoff" && $pointsCount > 0 )
+                    <div class="header-actions">
+                        <a href="{{ route('partners.parcels.create') }}" class="btn btn-primary btn-modern">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            New Parcel
+                        </a>
+                    </div>
+                    @endif
                     <div class="header-left">
                         <h2 class="page-title">
                             <i class="bi bi-box-seam me-2"></i>
@@ -12,14 +21,7 @@
                         <p class="page-subtitle mb-0">Manage and track all parcels in one place</p>
                     </div>
 
-                    @if($partnerType == "pickup-dropoff" && $pointsCount > 0 )
-                    <div class="header-actions">
-                        <a href="{{ route('partners.parcels.create') }}" class="btn btn-primary btn-modern">
-                            <i class="bi bi-plus-circle me-2"></i>
-                            New Parcel
-                        </a>
-                    </div>
-                    @endif
+                    
                 </div>
             </div>
 
