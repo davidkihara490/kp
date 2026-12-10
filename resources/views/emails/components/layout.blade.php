@@ -451,7 +451,7 @@
                             </div>
                             <div>
                                 <h1 class="email-title">PUDO Express</h1>
-                                <p class="email-subtitle">Delivering Smiles Across Kenya</p>
+                                <p class="email-subtitle">Parcels everywhere</p>
                             </div>
                         </div>
                     </td>

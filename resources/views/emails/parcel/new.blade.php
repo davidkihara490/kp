@@ -147,7 +147,7 @@
     <h3 style="color: #28a745;">Need Help?</h3>
     <p style="font-size: 14px;">
         <i class="bi bi-headset"></i> Contact our support team:<br>
-        📞 +254 700 130 759 | 📧 support@karibuparcels.com
+        📞 +254 700 130 759 | 📧 hello@pudo.express
     </p>
     <p style="font-size: 13px; color: #999;">
         We're available Mon-Sat, 8:00 AM - 8:00 PM
@@ -157,6 +157,6 @@
 <!-- Sign-off -->
 <div style="margin-top: 30px;">
     <p>Thank you for choosing PUDO Express,</p>
-    <p><strong>The Delivery Team</strong></p>
+    <p><strong>Parcels everywhere</strong></p>
 </div>
 @endsection
