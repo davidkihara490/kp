@@ -178,7 +178,18 @@ class ParcelBookingController extends Controller
 
     public function receiveFromDriver(Request $request, int $parcel)
     {
-        return $this->transition($request, $parcel, function ($p, $partner, $user) {
+        // Driver details are optional — receiving must never be blocked.
+        $data = $request->validate([
+            'driver_name' => 'nullable|string|max:255',
+            'driver_phone' => 'nullable|string|max:50',
+            'driver_id_number' => 'nullable|string|max:100',
+        ]);
+        return $this->transition($request, $parcel, function ($p, $partner, $user) use ($data) {
+            // Record driver details reported by the destination PUDO (kept
+            // separate from the origin dispatch details for a full audit trail).
+            $p->received_driver_name = $data['driver_name'] ?? null;
+            $p->received_driver_phone = $data['driver_phone'] ?? null;
+            $p->received_driver_id_number = $data['driver_id_number'] ?? null;
             abort_unless($p->current_status === Parcel::STATUS_IN_TRANSIT, 409, 'Parcel is not in transit.');
             $leg = $p->statuses()->reorder('id', 'desc')->firstOrFail();
             // Direct dispatch records the driver as free-text details, so there

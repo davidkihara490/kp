@@ -109,6 +109,9 @@ class BookedParcelResource extends JsonResource
             'dispatch_driver_name',
             'dispatch_driver_phone',
             'dispatch_driver_id_number',
+            'received_driver_name',
+            'received_driver_phone',
+            'received_driver_id_number',
         ]);
 
         // Driver details recorded at dispatch time by the origin PUDO.
@@ -116,6 +119,13 @@ class BookedParcelResource extends JsonResource
             'name' => $parcel->dispatch_driver_name,
             'phone' => $parcel->dispatch_driver_phone,
             'id_number' => $parcel->dispatch_driver_id_number,
+        ];
+
+        // Driver details recorded by the destination PUDO on receipt.
+        $fields['received_driver'] = [
+            'name' => $parcel->received_driver_name,
+            'phone' => $parcel->received_driver_phone,
+            'id_number' => $parcel->received_driver_id_number,
         ];
 
         // Assigned driver details so downstream stations (PUDO/PHA) can show
