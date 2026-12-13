@@ -65,7 +65,7 @@ class SMSService
     {
         return $this->sendMessage(
             $phoneNumber,
-            "Hi {$senderName}! Your parcel has been booked successfully. You will be notified when the parcel arrives in {$destinationTown}. You can also track on karibuparcels.com with code {$parcelId}."
+            "Hi {$senderName}! Your parcel has been booked successfully. You will be notified when the parcel arrives in {$destinationTown}. You can also track on pudo.express with code {$parcelId}."
         );
     }
 
@@ -73,7 +73,7 @@ class SMSService
     {
         return $this->sendMessage(
             $phoneNumber,
-            "Hi {$recipientName}! Your parcel has been booked successfully. You will be notified when the parcel arrives in {$destinationTown}. You can also track on karibuparcels.com with code {$parcelId}."
+            "Hi {$recipientName}! Your parcel has been booked successfully. You will be notified when the parcel arrives in {$destinationTown}. You can also track on pudo.express with code {$parcelId}."
         );
     }
 
