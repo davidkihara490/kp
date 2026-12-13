@@ -199,7 +199,22 @@ class ParcelBookingController extends Controller
                 $p->otp = Hash::make($code);
                 $p->otp_expires_at = now()->addHours(12);
                 $p->save();
-                SendParcelPickupCode::dispatch($p->id, $code)->onConnection('database')->beforeCommit();
+                // Send synchronously (like the payment SMS) instead of queuing.
+                // The previous queued job needed a running `queue:work` worker,
+                // which is not guaranteed on the server — so the receiver never
+                // got the pickup code. SMS failure must never fail the receive.
+                // (formerly: SendParcelPickupCode::dispatch($p->id, $code)->onConnection('database')->beforeCommit();)
+                try {
+                    $this->sms->sendRecipientSMSWhenParcelArrives(
+                        formatKenyaNumber($p->receiver_phone),
+                        $p->receiver_name,
+                        $p->parcel_id,
+                        $code,
+                        $p->receiverTown?->name ?? ''
+                    );
+                } catch (\Throwable $e) {
+                    Log::warning('Pickup code SMS failed: ' . $e->getMessage());
+                }
             }
         });
     }
