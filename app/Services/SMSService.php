@@ -28,9 +28,11 @@ class SMSService
 
     public function sendMessage(string $phoneNumber, string $message)
     {
+        // Never block delivery on the balance check: if the balance API is
+        // unreachable, checkBalance() returns 0 and every SMS (booking,
+        // pickup code, etc.) was silently skipped. Warn, but still attempt.
         if (!$this->hasSufficientBalance()) {
-            $this->sendAdminAlert("SMS balance is low. Please top up.");
-            return null;
+            Log::warning('SMS balance check failed or balance is low — attempting send anyway.');
         }
 
         return $this->sendBulkSMS([
@@ -133,9 +135,13 @@ class SMSService
             return $response->json();
         }
 
-        dd($response->json());
-
-        Log::info("Failed to send SMS", ['payload' => $payload, 'response' => $response->json()]);
+        // Do not halt the request (a dd() here previously killed booking/receive
+        // flows when the SMS API returned an error). Log and continue instead.
+        Log::error("Failed to send SMS", [
+            'payload' => $payload,
+            'response' => $response->json(),
+            'status' => $response->status(),
+        ]);
         return null;
     }
 
