@@ -4,6 +4,7 @@ namespace App\Http\Controllers\api\v1\ParcelBooking;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ParcelApi\BookedParcelResource;
+use App\Mail\TransportParcelNotification;
 use App\Http\Resources\ParcelApi\ParcelStatusResource;
 use App\Jobs\SendParcelPickupCode;
 use App\Models\Parcel;
@@ -16,6 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -225,6 +227,26 @@ class ParcelBookingController extends Controller
                     );
                 } catch (\Throwable $e) {
                     Log::warning('Pickup code SMS failed: ' . $e->getMessage());
+                }
+
+                // Notify the transport partner that their parcel has arrived
+                // at the destination PUDO and is ready for collection.
+                try {
+                    $transportPartner = $p->transportPartner;
+                    $recipients = $transportPartner?->notificationRecipients() ?? [];
+                    if ($recipients !== []) {
+                        Mail::to($recipients)->send(
+                            new TransportParcelNotification($p, 'arrived')
+                        );
+                        Log::info('Transport partner arrival email sent', [
+                            'parcel' => $p->parcel_id,
+                            'recipients' => $recipients,
+                        ]);
+                    } else {
+                        Log::warning('No transport partner email recipients for parcel ' . $p->parcel_id);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Transport partner arrival email failed: ' . $e->getMessage());
                 }
             }
         });

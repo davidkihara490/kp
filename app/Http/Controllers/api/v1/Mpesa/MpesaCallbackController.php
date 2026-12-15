@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Services\MpesaService;
 use Illuminate\Support\Facades\Log;
 use App\Mail\NewParcel;
+use App\Mail\TransportParcelNotification;
 use App\Models\Parcel;
 use App\Services\SMSService;
 use Illuminate\Support\Facades\Auth;
@@ -87,6 +88,29 @@ class MpesaCallbackController extends Controller
                     }
                 } catch (\Throwable $th) {
                     Log::error('Failed to send email to admins after parcel is created: ', [
+                        'error' => $th->getMessage(),
+                        'stack' => $th->getTraceAsString(),
+                    ]);
+                }
+
+                //Notify the selected transport partner that the parcel has
+                //been paid for and is ready for transport.
+                try {
+                    $transportPartner = $parcel->transportPartner;
+                    $recipients = $transportPartner?->notificationRecipients() ?? [];
+                    if ($recipients !== []) {
+                        Mail::to($recipients)->send(
+                            new TransportParcelNotification($parcel, 'booked')
+                        );
+                        Log::info('Transport partner booking email sent', [
+                            'parcel' => $parcel->parcel_id,
+                            'recipients' => $recipients,
+                        ]);
+                    } else {
+                        Log::warning('No transport partner email recipients for parcel ' . $parcel->parcel_id);
+                    }
+                } catch (\Throwable $th) {
+                    Log::error('Failed to send transport partner booking email: ', [
                         'error' => $th->getMessage(),
                         'stack' => $th->getTraceAsString(),
                     ]);
