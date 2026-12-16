@@ -36,8 +36,13 @@ class EarningService
 
     public function summary(Builder $q): array
     {
-        $active = (clone $q)->where('status', '!=', 'canceled');
-        $confirmed = (clone $active)->whereIn('status', ['approved', 'complete']);
+        // Both spellings are used across the app (admin writes 'cancelled',
+        // legacy APIs use 'canceled'); and payouts marked 'paid'/'completed'
+        // are confirmed too — otherwise paid-out earnings vanish from totals.
+        $cancelledStatuses = ['canceled', 'cancelled'];
+        $confirmedStatuses = ['approved', 'complete', 'completed', 'paid'];
+        $active = (clone $q)->whereNotIn('status', $cancelledStatuses);
+        $confirmed = (clone $active)->whereIn('status', $confirmedStatuses);
         $sum = fn (Builder $b) => round((float) $b->sum('amount'), 2);
         $count = fn (Builder $b) => (clone $b)->distinct()->count('parcel_id');
         $statuses = [];
@@ -52,7 +57,7 @@ class EarningService
                 'pending_earnings' => $sum((clone $active)->where('status', 'pending')),
                 'amount_paid' => $sum((clone $active)->whereNotNull('paid_out_on')),
                 'available_balance' => $sum((clone $confirmed)->whereNull('paid_out_on')),
-                'cancelled_earnings' => $sum((clone $q)->where('status', 'canceled')),
+                'cancelled_earnings' => $sum((clone $q)->whereIn('status', $cancelledStatuses)),
             ],
         ];
     }
