@@ -17,6 +17,7 @@ class PointResource extends JsonResource
             'name' => $this->name,
             'code' => $this->code,
             'address' => $this->address,
+            'contact_phone_number' => $this->contact_phone_number,
             'building' => $this->building,
             'room_number' => $this->room_number,
             'latitude' => $this->latitude,
