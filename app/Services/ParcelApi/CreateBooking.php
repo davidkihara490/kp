@@ -123,6 +123,21 @@ class CreateBooking
                         'amount' => $payout['pick_up_drop_off_partner']['amount'],
                         'status' => 'pending',
                     ]);
+                    // Transport partner payout. The courier rate for the
+                    // selected item/route is stored as base_price, which is
+                    // the exact amount payable for transporting the parcel.
+                    // Created now (pending) so it appears in the transport
+                    // partner's Earnings; approved when the destination PUDO
+                    // receives the parcel in receiveFromDriver().
+                    $parcel->parcelPayouts()->create([
+                        'partner_id' => $quote['partner']->id,
+                        'type' => 'transport',
+                        'destination' => 'final',
+                        'origin_id' => $origin->id,
+                        'destination_id' => $destination->id,
+                        'amount' => $parcel->base_price,
+                        'status' => 'pending',
+                    ]);
                     $parcels->push($parcel);
                 }
                 DB::table('parcel_booking_requests')->insert($key + [
