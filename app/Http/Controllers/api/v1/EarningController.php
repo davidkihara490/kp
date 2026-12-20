@@ -33,7 +33,7 @@ class EarningController extends Controller
             'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
             'point_id' => 'nullable|integer|min:1',
             'town_id' => 'nullable|integer|min:1',
-            'status' => 'nullable|in:pending,approved,complete,canceled',
+            'status' => 'nullable|in:pending,approved,complete,completed,paid,canceled,cancelled',
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
     }
@@ -50,7 +50,15 @@ class EarningController extends Controller
         $partner = $this->partner($request);
         $filters = $this->filters($request);
         $q = $this->earnings->query($partner->id, $filters);
-        if (isset($filters['status'])) $q->where('status', $filters['status']);
+        if (isset($filters['status'])) {
+            // Treat both spellings as the same logical status for the app's
+            // single "Cancelled" filter chip.
+            if ($filters['status'] === 'canceled' || $filters['status'] === 'cancelled') {
+                $q->whereIn('status', ['canceled', 'cancelled']);
+            } else {
+                $q->where('status', $filters['status']);
+            }
+        }
         return EarningTransactionResource::collection($q->with(['parcel.senderTown', 'parcel.receiverTown'])->latest('created_at')->orderByDesc('id')->paginate($filters['per_page'] ?? 20)->withQueryString())->additional(['success' => true]);
     }
 
