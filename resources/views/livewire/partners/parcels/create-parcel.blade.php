@@ -491,13 +491,6 @@
                                     <div class="text-muted small">{{ $fromTownName }} → {{ $toTownName }}</div>
                                 </div>
                             </div>
-
-                            <div class="review-item"><span class="text-muted">Courier price</span><span class="fw-semibold">KES {{ number_format($totals['courier_price'] ?? 0, 2) }}</span></div>
-                            <div class="review-item"><span class="text-muted">PUDO fees</span><span class="fw-semibold">KES {{ number_format($totals['pudo_amount'] ?? 0, 2) }}</span></div>
-                            <div class="review-item"><span class="text-muted">Transport fees</span><span class="fw-semibold">KES {{ number_format($totals['transport_fee'] ?? 0, 2) }}</span></div>
-                            <div class="review-item"><span class="text-muted">Platform fees</span><span class="fw-semibold">KES {{ number_format($totals['platform_amount'] ?? 0, 2) }}</span></div>
-                            <div class="review-item"><span class="text-muted">Insurance</span><span class="fw-semibold">KES {{ number_format($totals['insurance'] ?? 0, 2) }}</span></div>
-                            <div class="review-item"><span class="text-muted">Tax</span><span class="fw-semibold">KES {{ number_format($totals['tax_amount'] ?? 0, 2) }}</span></div>
                             <div class="review-item border-0 mt-2 pt-3">
                                 <span class="fw-bold fs-5">Total</span>
                                 <span class="fw-bold text-success fs-4">KES {{ number_format($totals['total'] ?? 0, 2) }}</span>
