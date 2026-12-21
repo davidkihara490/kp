@@ -40,7 +40,7 @@ class CreatePickUpAndDropOffPoint extends Component
         'contact_person' => 'nullable|string|max:255',
         'contact_email' => 'nullable|email|max:255',
         'contact_phone_number' => 'nullable|string|max:20',
-        'capacity' => 'integer',
+        'capacity' => 'nullable|string',
     ];
 
     protected $messages = [
@@ -54,7 +54,6 @@ class CreatePickUpAndDropOffPoint extends Component
         'latitude.between' => 'Latitude must be between -90 and 90.',
         'longitude.between' => 'Longitude must be between -180 and 180.',
         'contact_email.email' => 'Please enter a valid email address.',
-        'capacity.integer' => 'Use an integer for capacity.'
     ];
 
     public function mount()

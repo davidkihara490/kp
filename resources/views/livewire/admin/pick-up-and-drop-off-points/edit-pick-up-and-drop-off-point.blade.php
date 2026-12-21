@@ -112,7 +112,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="capacity">Capacity</label>
-                                            <input type="number"
+                                            <input type="text"
                                                 class="form-control @error('capacity') is-invalid @enderror"
                                                 id="capacity"
                                                 wire:model="capacity"
