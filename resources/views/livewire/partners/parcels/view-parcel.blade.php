@@ -16,8 +16,8 @@
                             </h3>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 @php
-                                $statusBadge = $this->getStatusBadge($parcel->current_status ?? 'pending');
-                                $paymentBadge = $this->getPaymentStatusBadge($parcel->payment_status);
+                                    $statusBadge = $this->getStatusBadge($parcel->current_status ?? 'pending');
+                                    $paymentBadge = $this->getPaymentStatusBadge($parcel->payment_status);
                                 @endphp
                                 <span class="status-badge status-{{ $statusBadge['color'] }}">
                                     <i class="bi {{ $statusBadge['icon'] }} me-1"></i>
@@ -37,17 +37,17 @@
                         Back to Parcels
                     </a>
                     @if($parcel->canBeAccepted())
-                    <button class="btn btn-primary me-2" wire:click="acceptParcel">
-                        <i class="bi bi-check-circle me-2"></i>
-                        Accept Parcel
-                    </button>
+                        <button class="btn btn-primary me-2" wire:click="acceptParcel">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Accept Parcel
+                        </button>
                     @endif
                 </div>
             </div>
 
             @php
-            $totalPaid = $parcel->payments->where('status', 'completed')->sum('amount');
-            $remainingBalance = $parcel->total_amount - $totalPaid;
+                $totalPaid = $parcel->payments->where('status', 'completed')->sum('amount');
+                $remainingBalance = $parcel->total_amount - $totalPaid;
             @endphp
 
             <!-- Quick Stats -->
@@ -58,15 +58,15 @@
                             <i class="bi bi-cash-stack"></i>
                         </div>
                         @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff')
-                        <div class="stat-content">
-                            <div class="stat-value">KES {{ number_format($parcel->total_amount, 2) }}</div>
-                            <div class="stat-label">Total Amount</div>
-                        </div>
+                            <div class="stat-content">
+                                <div class="stat-value">KES {{ number_format($parcel->total_amount, 2) }}</div>
+                                <div class="stat-label">Total Amount</div>
+                            </div>
                         @elseif($loggedUser->user_type == 'transport' || $loggedUser->user_type == 'driver')
-                        <div class="stat-content">
-                            <div class="stat-value">KES {{ number_format($itemPartnerRate?->cost, 2) }}</div>
-                            <div class="stat-label">Payout</div>
-                        </div>
+                            <div class="stat-content">
+                                <div class="stat-value">KES {{ number_format($itemPartnerRate?->cost, 2) }}</div>
+                                <div class="stat-label">Payout</div>
+                            </div>
                         @endif
                     </div>
                 </div>
@@ -76,7 +76,9 @@
                             <i class="bi bi-box-seam"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-value">{{ ucfirst($parcel->parcel_type) }} | {{ ucfirst($parcel->package_type) }}</div>
+                            <div class="stat-value">{{ ucfirst($parcel->parcel_type) }} |
+                                {{ ucfirst($parcel->package_type) }}
+                            </div>
                             <div class="stat-label">Parcel Type | Package Type</div>
 
                         </div>
@@ -89,16 +91,16 @@
                         </div>
                         <div class="stat-content">
                             @php
-                            $assinged = $parcel->statuses->where('status', 'assigned')->first()
+                                $assinged = $parcel->statuses->where('status', 'assigned')->first()
                             @endphp
 
                             @if($assinged)
-                            <div class="stat-value">{{ $assinged->driver?->full_name}}</div>
-                            <div class="stat-label">Driver</div>
-                            <div class="stat-subtext">{{ $assinged->driver->phone_number }}</div>
+                                <div class="stat-value">{{ $assinged->driver?->full_name}}</div>
+                                <div class="stat-label">Driver</div>
+                                <div class="stat-subtext">{{ $assinged->driver->phone_number }}</div>
 
                             @else
-                            <div class="stat-value">Not Assigned</div>
+                                <div class="stat-value">Not Assigned</div>
                             @endif
 
                             @if($parcel->driver)
@@ -115,7 +117,7 @@
                         <div class="stat-content">
                             <div class="stat-value">{{ $parcel->senderTown->name ?? 'N/A' }}</div>
                             <div class="stat-label">To</div>
-                            <div class="stat-value">{{ $parcel->receiverTown->name?? 'N/A' }}</div>
+                            <div class="stat-value">{{ $parcel->receiverTown->name ?? 'N/A' }}</div>
                         </div>
                     </div>
                 </div>
@@ -126,16 +128,14 @@
                 <ul class="nav nav-tabs" id="parcelTabs" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link {{ $activeTab === 'overview' ? 'active' : '' }}"
-                            wire:click="changeTab('overview')"
-                            type="button">
+                            wire:click="changeTab('overview')" type="button">
                             <i class="bi bi-info-circle me-2"></i>
                             Overview
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link {{ $activeTab === 'payments' ? 'active' : '' }}"
-                            wire:click="changeTab('payments')"
-                            type="button">
+                            wire:click="changeTab('payments')" type="button">
                             <i class="bi bi-cash-stack me-2"></i>
                             Payments
                             <span class="badge bg-secondary ms-2">{{ $parcel->payments->count() }}</span>
@@ -143,8 +143,7 @@
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link {{ $activeTab === 'tracking' ? 'active' : '' }}"
-                            wire:click="changeTab('tracking')"
-                            type="button">
+                            wire:click="changeTab('tracking')" type="button">
                             <i class="bi bi-map me-2"></i>
                             Tracking
                             <span class="badge bg-secondary ms-2">{{$parcel->statuses->count() }}</span>
@@ -157,1719 +156,1844 @@
             <div class="tab-content">
                 <!-- Overview Tab -->
                 @if($activeTab === 'overview')
-                <div class="row">
-                    <!-- Left Column - Parcel Details -->
-                    <div class="col-lg-8">
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">
-                                    <i class="bi bi-info-circle me-2"></i>
-                                    Parcel Details
-                                </h5>
-                                @if($remainingBalance > 0)
-                                <button class="btn btn-sm btn-primary" wire:click="openPaymentModal">
-                                    <i class="bi bi-cash me-2"></i>
-                                    Make Payment
-                                </button>
-                                @endif
-                            </div>
-                            <div class="card-body">
-                                @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff')
-                                {{-- Full sender & receiver information for PHA / Pickup-Dropoff --}}
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <h6 class="border-bottom pb-2 mb-3">Sender Information</h6>
-                                        <table class="table table-borderless">
-                                            <tr>
-                                                <th width="40%">Name:</th>
-                                                <td><strong>{{ $parcel->sender_name }}</strong></td>
-                                            </tr>
-                                            <tr>
-                                                <th>Phone:</th>
-                                                <td>
-                                                    <a href="tel:{{ $parcel->sender_phone }}" class="text-decoration-none">
-                                                        {{ $parcel->sender_phone }}
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            @if($parcel->sender_email)
-                                            <tr>
-                                                <th>Email:</th>
-                                                <td>
-                                                    <a href="mailto:{{ $parcel->sender_email }}" class="text-decoration-none">
-                                                        {{ $parcel->sender_email }}
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            @endif
-                                            <tr>
-                                                <th>Address:</th>
-                                                <td>{{ $parcel->sender_address }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Town</th>
-                                                <td>{{ $parcel->senderTown->name }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Point</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->name }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Point Info</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->address }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Contact Person</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->contact_person ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Contact Phone</th>
-                                                <td>
-                                                    @if($parcel->senderPickUpDropOffPoint->contact_phone_number)
-                                                    <a href="tel:{{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}" class="text-decoration-none">
-                                                        {{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}
-                                                    </a>
-                                                    @else
-                                                    N/A
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <h6 class="border-bottom pb-2 mb-3">Receiver Information</h6>
-                                        <table class="table table-borderless">
-                                            <tr>
-                                                <th width="40%">Name:</th>
-                                                <td><strong>{{ $parcel->receiver_name }}</strong></td>
-                                            </tr>
-                                            <tr>
-                                                <th>Phone:</th>
-                                                <td>
-                                                    <a href="tel:{{ $parcel->receiver_phone }}" class="text-decoration-none">
-                                                        {{ $parcel->receiver_phone }}
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            @if($parcel->receiver_email)
-                                            <tr>
-                                                <th>Email:</th>
-                                                <td>
-                                                    <a href="mailto:{{ $parcel->receiver_email }}" class="text-decoration-none">
-                                                        {{ $parcel->receiver_email }}
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            @endif
-                                            <tr>
-                                                <th>Address:</th>
-                                                <td>{{ $parcel->receiver_address }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Town</th>
-                                                <td>{{ $parcel->receiverTown->name }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Point</th>
-                                                <td>{{ $parcel->deliveryStation->name }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Point Info</th>
-                                                <td>{{ $parcel->deliveryStation->address }}</td>
-                                            </tr>
-                                        </table>
-                                    </div>
-                                </div>
-                                @else
-                                {{-- From / To information only for transport & driver users --}}
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <h6 class="border-bottom pb-2 mb-3">
-                                            <i class="bi bi-geo-alt me-2 text-primary"></i>From Details
-                                        </h6>
-                                        <table class="table table-borderless">
-                                            <tr>
-                                                <th width="40%">PickUp Town:</th>
-                                                <td><strong>{{ $parcel->senderTown->name ?? 'N/A' }}</strong></td>
-                                            </tr>
-                                            <tr>
-                                                <th>County:</th>
-                                                <td>{{ $parcel->senderCounty()?->name ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Point:</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->name ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Point Info:</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->address ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Contact Person:</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->contact_person ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>PickUp Contact Phone:</th>
-                                                <td>
-                                                    @if($parcel->senderPickUpDropOffPoint->contact_phone_number)
-                                                    <a href="tel:{{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}" class="text-decoration-none">
-                                                        {{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}
-                                                    </a>
-                                                    @else
-                                                    N/A
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <h6 class="border-bottom pb-2 mb-3">
-                                            <i class="bi bi-geo-alt-fill me-2 text-success"></i>To Details
-                                        </h6>
-                                        <table class="table table-borderless">
-                                            <tr>
-                                                <th width="40%">Drop Off Town:</th>
-                                                <td><strong>{{ $parcel->receiverTown->name ?? 'N/A' }}</strong></td>
-                                            </tr>
-                                            <tr>
-                                                <th>County:</th>
-                                                <td>{{ $parcel->receiverCounty()?->name ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Point:</th>
-                                                <td>{{ $parcel->deliveryStation->name ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Point Info:</th>
-                                                <td>{{ $parcel->deliveryStation->address ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Contact Person:</th>
-                                                <td>{{ $parcel->senderPickUpDropOffPoint->contact_person ?? 'N/A' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th>Drop Off Contact Phone:</th>
-                                                <td>
-                                                    @if($parcel->deliveryStation->contact_phone_number)
-                                                    <a href="tel:{{ $parcel->deliveryStation->contact_phone_number }}" class="text-decoration-none">
-                                                        {{ $parcel->deliveryStation->contact_phone_number }}
-                                                    </a>
-                                                    @else
-                                                    N/A
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </div>
-                                </div>
-                                @endif
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- Right Column - Important Information -->
-                    <div class="col-lg-4">
-                        <!-- Payment Summary -->
-
-                        @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff')
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">
-                                    <i class="bi bi-cash-stack me-2"></i>
-                                    Payment Summary
-                                </h5>
-                                @if($remainingBalance > 0)
-                                <button class="btn btn-sm btn-primary" wire:click="openPaymentModal">
-                                    <i class="bi bi-plus-circle me-1"></i>
-                                    Pay
-                                </button>
-                                @endif
-                            </div>
-                            <div class="card-body">
-                                @php
-                                $totalPaid = $parcel->payments->where('status', 'completed')->sum('amount');
-                                $remainingBalance = $parcel->total_amount - $totalPaid;
-                                @endphp
-
-                                <div class="mb-3">
-                                    <div class="d-flex justify-content-between mb-2">
-                                        <span class="text-muted">Total Amount:</span>
-                                        <span class="fw-bold">KES {{ number_format($parcel->total_amount, 2) }}</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between mb-2">
-                                        <span class="text-muted">Total Paid:</span>
-                                        <span class="fw-bold text-success">KES {{ number_format($totalPaid, 2) }}</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between pt-2 border-top">
-                                        <span class="fw-bold">Balance:</span>
-                                        <span class="fw-bold {{ $remainingBalance > 0 ? 'text-danger' : 'text-success' }}">
-                                            KES {{ number_format($remainingBalance, 2) }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        @elseif($loggedUser->user_type == 'transport')
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">
-                                    <i class="bi bi-cash-stack me-2"></i>
-                                    Payout
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    <div class="d-flex justify-content-between mb-2">
-                                        <span class="text-muted">Payout:</span>
-                                        <span class="fw-bold">KES {{ number_format($itemPartnerRate?->cost, 2) }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        @elseif($loggedUser->user_type == 'driver')
-                        @endif
-
-                        <!-- Verify Code -->
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">
-                                    <i class="bi bi-truck me-2"></i>
-                                    Driver Information
-                                </h5>
-
-                            </div>
-                            <div class="card-body">
-                                @if($parcel->currentDriver())
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="avatar bg-success me-3">
-                                        <i class="bi bi-person"></i>
-                                    </div>
-                                    <div>
-                                        <h6 class="mb-1">{{ $parcel->currentDriver()->full_name }}</h6>
-                                        <small class="text-muted">{{ $parcel->currentDriver()->phone_number }}</small>
-                                    </div>
-                                </div>
-                                <table class="table table-sm table-borderless">
-                                    <tr>
-                                        <th>Assigned At:</th>
-                                        <td>{{ $parcel->currentStatus()?->created_at->format('M d, Y H:i') ?? 'N/A' }}</td>
-                                    </tr>
-                                </table>
-
-                                @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff' )
-
-                                @if($parcel->current_status != 'in_transit')
-                                <button type="button" class="btn btn-sm btn-outline-primary" wire:click="openDriverVerificationModal">
-                                    <i class="bi bi-person-plus me-1"></i>
-                                    Verify Code
-                                </button>
-                                @endif
-                                @endif
-
-                                @else
-                                <div class="text-center py-4 text-muted">
-                                    <i class="bi bi-truck display-6"></i>
-                                    <p class="mt-2">No driver assigned yet</p>
-                                </div>
-                                @endif
-                            </div>
-                        </div>
-
-                        @if($canViewParcelReceiving)
-
-                        <!------Receive Parcel-------->
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">
-                                    <i class="bi bi-truck me-2"></i>
-                                    Parcel Receiving <small>(Receive from driver)</small>
-                                </h5>
-                            </div>
-                            <div class="card-body">
-
-                                @if($parcel->latestStatus->driver)
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="avatar bg-success me-3">
-                                        <i class="bi bi-person"></i>
-                                    </div>
-                                    <div>
-                                        <h6 class="mb-1">{{ $parcel->latestStatus->driver->full_name }}</h6>
-                                        <small class="text-muted">{{ $parcel->latestStatus->driver->phone_number }}</small>
-                                    </div>
-                                </div>
-                                <table class="table table-sm table-borderless">
-                                    <tr>
-                                        <th>Assigned At:</th>
-                                        <td>{{ $parcel->updated_at?->format('M d, Y H:i') ?? 'N/A' }}</td>
-                                    </tr>
-                                </table>
-
-                                @if($parcel->transitStatus())
-                                <button type="button" class="btn btn-sm btn-outline-primary" wire:click="receiveParcelFromDriver">
-                                    <i class="bi bi-person-plus me-1"></i>
-                                    Receive Parcel
-                                </button>
-                                @endif
-
-                                @if($parcel->receivedStatus())
-                                <button type="button" class="btn btn-sm btn-success">
-                                    <i class="bi bi-check me-1"></i>
-                                    Received at: {{ $parcel->receivedStatus()->updated_at?->format('M d, Y H:i') ?? 'N/A' }}
-                                </button>
-                                @else
-                                <button type="button" class="btn btn-sm btn-outline-warning">
-                                    Wait to receive parcel
-                                </button>
-                                @endif
-
-                                @else
-                                <div class="text-center py-4 text-muted">
-                                    <i class="bi bi-truck display-6"></i>
-                                    <p class="mt-2">No driver assigned yet</p>
-                                </div>
-                                @endif
-                            </div>
-                        </div>
-
-                        @if($canViewParcelReceipient)
-                        <!-- Pick Up Modal-->
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">
-                                    <i class="bi bi-truck me-2"></i>
-                                    Recipient Information
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="avatar bg-success me-3">
-                                        <i class="bi bi-person"></i>
-                                    </div>
-                                    <div>
-                                        <h6 class="mb-1">{{ $parcel->receiver_name }}</h6>
-                                        <small class="text-muted">{{ $parcel->receiver_phone }}</small> <br>
-                                        <small class="text-muted">{{ $parcel->receiver_email }}</small> <br>
-                                        <small class="text-muted">{{ $parcel->receiver_notes }}</small> <br>
-                                    </div>
-                                </div>
-                                <table class="table table-sm table-borderless">
-                                    <tr>
-
-                                        @if(auth()->guard('partner')->user()->user_type == 'pha' || auth()->guard('partner')->user()->user_type == 'pickup-dropoff')
-                                        @if($parcel->parcelPickUp)
-                                        <button type="button" class="btn btn-sm btn-success">
-                                            <i class="bi bi-check me-1"></i>
-                                            <th>Picked Up At:</th>
-                                            <td>{{ $parcel->parcelPickUp?->created_at}}</td>
+                    <div class="row">
+                        <!-- Left Column - Parcel Details -->
+                        <div class="col-lg-8">
+                            <div class="card mb-4">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        Parcel Details
+                                    </h5>
+                                    @if($remainingBalance > 0)
+                                        <button class="btn btn-sm btn-primary" wire:click="openPaymentModal">
+                                            <i class="bi bi-cash me-2"></i>
+                                            Make Payment
                                         </button>
+                                    @endif
+                                </div>
+                                <div class="card-body">
+                                    @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff')
+                                        {{-- Full sender & receiver information for PHA / Pickup-Dropoff --}}
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="border-bottom pb-2 mb-3">Sender Information</h6>
+                                                <table class="table table-borderless">
+                                                    <tr>
+                                                        <th width="40%">Name:</th>
+                                                        <td><strong>{{ $parcel->sender_name }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Phone:</th>
+                                                        <td>
+                                                            <a href="tel:{{ $parcel->sender_phone }}"
+                                                                class="text-decoration-none">
+                                                                {{ $parcel->sender_phone }}
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    @if($parcel->sender_email)
+                                                        <tr>
+                                                            <th>Email:</th>
+                                                            <td>
+                                                                <a href="mailto:{{ $parcel->sender_email }}"
+                                                                    class="text-decoration-none">
+                                                                    {{ $parcel->sender_email }}
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                    <tr>
+                                                        <th>Address:</th>
+                                                        <td>{{ $parcel->sender_address }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Town</th>
+                                                        <td>{{ $parcel->senderTown->name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Point</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Point Info</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->address }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Contact Person</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->contact_person ?? 'N/A' }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Contact Phone</th>
+                                                        <td>
+                                                            @if($parcel->senderPickUpDropOffPoint->contact_phone_number)
+                                                                <a href="tel:{{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}"
+                                                                    class="text-decoration-none">
+                                                                    {{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}
+                                                                </a>
+                                                            @else
+                                                                N/A
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="border-bottom pb-2 mb-3">Receiver Information</h6>
+                                                <table class="table table-borderless">
+                                                    <tr>
+                                                        <th width="40%">Name:</th>
+                                                        <td><strong>{{ $parcel->receiver_name }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Phone:</th>
+                                                        <td>
+                                                            <a href="tel:{{ $parcel->receiver_phone }}"
+                                                                class="text-decoration-none">
+                                                                {{ $parcel->receiver_phone }}
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    @if($parcel->receiver_email)
+                                                        <tr>
+                                                            <th>Email:</th>
+                                                            <td>
+                                                                <a href="mailto:{{ $parcel->receiver_email }}"
+                                                                    class="text-decoration-none">
+                                                                    {{ $parcel->receiver_email }}
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                    <tr>
+                                                        <th>Address:</th>
+                                                        <td>{{ $parcel->receiver_address }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Town</th>
+                                                        <td>{{ $parcel->receiverTown->name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Point</th>
+                                                        <td>{{ $parcel->deliveryStation->name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Point Info</th>
+                                                        <td>{{ $parcel->deliveryStation->address }}</td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    @else
+                                        {{-- From / To information only for transport & driver users --}}
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="border-bottom pb-2 mb-3">
+                                                    <i class="bi bi-geo-alt me-2 text-primary"></i>From Details
+                                                </h6>
+                                                <table class="table table-borderless">
+                                                    <tr>
+                                                        <th width="40%">PickUp Town:</th>
+                                                        <td><strong>{{ $parcel->senderTown->name ?? 'N/A' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>County:</th>
+                                                        <td>{{ $parcel->senderCounty()?->name ?? 'N/A' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Point:</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->name ?? 'N/A' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Point Info:</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->address ?? 'N/A' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Contact Person:</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->contact_person ?? 'N/A' }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>PickUp Contact Phone:</th>
+                                                        <td>
+                                                            @if($parcel->senderPickUpDropOffPoint->contact_phone_number)
+                                                                <a href="tel:{{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}"
+                                                                    class="text-decoration-none">
+                                                                    {{ $parcel->senderPickUpDropOffPoint->contact_phone_number }}
+                                                                </a>
+                                                            @else
+                                                                N/A
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="border-bottom pb-2 mb-3">
+                                                    <i class="bi bi-geo-alt-fill me-2 text-success"></i>To Details
+                                                </h6>
+                                                <table class="table table-borderless">
+                                                    <tr>
+                                                        <th width="40%">Drop Off Town:</th>
+                                                        <td><strong>{{ $parcel->receiverTown->name ?? 'N/A' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>County:</th>
+                                                        <td>{{ $parcel->receiverCounty()?->name ?? 'N/A' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Point:</th>
+                                                        <td>{{ $parcel->deliveryStation->name ?? 'N/A' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Point Info:</th>
+                                                        <td>{{ $parcel->deliveryStation->address ?? 'N/A' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Contact Person:</th>
+                                                        <td>{{ $parcel->senderPickUpDropOffPoint->contact_person ?? 'N/A' }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Contact Phone:</th>
+                                                        <td>
+                                                            @if($parcel->deliveryStation->contact_phone_number)
+                                                                <a href="tel:{{ $parcel->deliveryStation->contact_phone_number }}"
+                                                                    class="text-decoration-none">
+                                                                    {{ $parcel->deliveryStation->contact_phone_number }}
+                                                                </a>
+                                                            @else
+                                                                N/A
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+
+                            </div>
+
+                            <!-- Parcel Images -->
+                            <div class="card mb-4">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-images me-2"></i>
+                                        Parcel Images
+                                    </h5>
+                                    @php
+                                        $imagePaths = $parcel->booking_image_paths ?? [];
+                                        if (is_string($imagePaths)) {
+                                            $imagePaths = json_decode($imagePaths, true) ?? [];
+                                        }
+                                    @endphp
+                                    <span class="badge bg-secondary">
+                                        {{ count($imagePaths) }} {{ Str::plural('Image', count($imagePaths)) }}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    @if(count($imagePaths) > 0)
+                                        <div class="row g-3">
+                                            @foreach($imagePaths as $index => $path)
+                                                <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6">
+                                                    <div class="card h-100 parcel-image-card">
+                                                        <a href="{{ route('admin.parcels.images.show', ['parcel' => $parcel->id, 'path' => $path]) }}"
+                                                            target="_blank" class="parcel-image-link"
+                                                            title="Click to view full image">
+                                                            <img src="{{ route('admin.parcels.images.show', ['parcel' => $parcel->id, 'path' => $path]) }}"
+                                                                alt="Parcel Image {{ $index + 1 }}"
+                                                                class="card-img-top parcel-image-thumb" loading="lazy">
+                                                        </a>
+                                                        <div class="card-footer p-2 text-center bg-light">
+                                                            <small class="text-muted d-block">
+                                                                Image {{ $index + 1 }}
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="text-center py-4 text-muted">
+                                            <i class="bi bi-image display-6"></i>
+                                            <p class="mt-2 mb-0">No images uploaded for this parcel</p>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        <!-- Right Column - Important Information -->
+                        <div class="col-lg-4">
+                            <!-- Payment Summary -->
+
+                            @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff')
+                                <div class="card mb-4">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-cash-stack me-2"></i>
+                                            Payment Summary
+                                        </h5>
+                                        @if($remainingBalance > 0)
+                                            <button class="btn btn-sm btn-primary" wire:click="openPaymentModal">
+                                                <i class="bi bi-plus-circle me-1"></i>
+                                                Pay
+                                            </button>
+                                        @endif
+                                    </div>
+                                    <div class="card-body">
+                                        @php
+                                            $totalPaid = $parcel->payments->where('status', 'completed')->sum('amount');
+                                            $remainingBalance = $parcel->total_amount - $totalPaid;
+                                        @endphp
+
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span class="text-muted">Total Amount:</span>
+                                                <span class="fw-bold">KES {{ number_format($parcel->total_amount, 2) }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span class="text-muted">Total Paid:</span>
+                                                <span class="fw-bold text-success">KES {{ number_format($totalPaid, 2) }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between pt-2 border-top">
+                                                <span class="fw-bold">Balance:</span>
+                                                <span
+                                                    class="fw-bold {{ $remainingBalance > 0 ? 'text-danger' : 'text-success' }}">
+                                                    KES {{ number_format($remainingBalance, 2) }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif($loggedUser->user_type == 'transport')
+                                <div class="card mb-4">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-cash-stack me-2"></i>
+                                            Payout
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span class="text-muted">Payout:</span>
+                                                <span class="fw-bold">KES {{ number_format($itemPartnerRate?->cost, 2) }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif($loggedUser->user_type == 'driver')
+                            @endif
+
+                            <!-- Verify Code -->
+                            <div class="card mb-4">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-truck me-2"></i>
+                                        Driver Information
+                                    </h5>
+
+                                </div>
+                                <div class="card-body">
+                                    @if($parcel->currentDriver())
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="avatar bg-success me-3">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">{{ $parcel->currentDriver()->full_name }}</h6>
+                                                <small class="text-muted">{{ $parcel->currentDriver()->phone_number }}</small>
+                                            </div>
+                                        </div>
+                                        <table class="table table-sm table-borderless">
+                                            <tr>
+                                                <th>Assigned At:</th>
+                                                <td>{{ $parcel->currentStatus()?->created_at->format('M d, Y H:i') ?? 'N/A' }}
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                        @if($loggedUser->user_type == 'pha' || $loggedUser->user_type == 'pickup-dropoff')
+
+                                            @if($parcel->current_status != 'in_transit')
+                                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    wire:click="openDriverVerificationModal">
+                                                    <i class="bi bi-person-plus me-1"></i>
+                                                    Verify Code
+                                                </button>
+                                            @endif
+                                        @endif
+
+                                    @else
+                                        <div class="text-center py-4 text-muted">
+                                            <i class="bi bi-truck display-6"></i>
+                                            <p class="mt-2">No driver assigned yet</p>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if($canViewParcelReceiving)
+
+                                <!------Receive Parcel-------->
+                                <div class="card mb-4">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-truck me-2"></i>
+                                            Parcel Receiving <small>(Receive from driver)</small>
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+
+                                        @if($parcel->latestStatus->driver)
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar bg-success me-3">
+                                                    <i class="bi bi-person"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">{{ $parcel->latestStatus->driver->full_name }}</h6>
+                                                    <small
+                                                        class="text-muted">{{ $parcel->latestStatus->driver->phone_number }}</small>
+                                                </div>
+                                            </div>
+                                            <table class="table table-sm table-borderless">
+                                                <tr>
+                                                    <th>Assigned At:</th>
+                                                    <td>{{ $parcel->updated_at?->format('M d, Y H:i') ?? 'N/A' }}</td>
+                                                </tr>
+                                            </table>
+
+                                            @if($parcel->transitStatus())
+                                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    wire:click="receiveParcelFromDriver">
+                                                    <i class="bi bi-person-plus me-1"></i>
+                                                    Receive Parcel
+                                                </button>
+                                            @endif
+
+                                            @if($parcel->receivedStatus())
+                                                <button type="button" class="btn btn-sm btn-success">
+                                                    <i class="bi bi-check me-1"></i>
+                                                    Received at:
+                                                    {{ $parcel->receivedStatus()->updated_at?->format('M d, Y H:i') ?? 'N/A' }}
+                                                </button>
+                                            @else
+                                                <button type="button" class="btn btn-sm btn-outline-warning">
+                                                    Wait to receive parcel
+                                                </button>
+                                            @endif
+
                                         @else
-                                        <button type="button" class="btn btn-sm btn-outline-primary" wire:click="openPickUpModal">
-                                            <i class="bi bi-person-plus me-1"></i>
-                                            Pick Up
-                                        </button>
+                                            <div class="text-center py-4 text-muted">
+                                                <i class="bi bi-truck display-6"></i>
+                                                <p class="mt-2">No driver assigned yet</p>
+                                            </div>
                                         @endif
-                                        @endif
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
-                        @endif
+                                    </div>
+                                </div>
 
-                        @endif
+                                @if($canViewParcelReceipient)
+                                    <!-- Pick Up Modal-->
+                                    <div class="card mb-4">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0">
+                                                <i class="bi bi-truck me-2"></i>
+                                                Recipient Information
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar bg-success me-3">
+                                                    <i class="bi bi-person"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">{{ $parcel->receiver_name }}</h6>
+                                                    <small class="text-muted">{{ $parcel->receiver_phone }}</small> <br>
+                                                    <small class="text-muted">{{ $parcel->receiver_email }}</small> <br>
+                                                    <small class="text-muted">{{ $parcel->receiver_notes }}</small> <br>
+                                                </div>
+                                            </div>
+                                            <table class="table table-sm table-borderless">
+                                                <tr>
+
+                                                    @if(auth()->guard('partner')->user()->user_type == 'pha' || auth()->guard('partner')->user()->user_type == 'pickup-dropoff')
+                                                        @if($parcel->parcelPickUp)
+                                                            <button type="button" class="btn btn-sm btn-success">
+                                                                <i class="bi bi-check me-1"></i>
+                                                                <th>Picked Up At:</th>
+                                                                <td>{{ $parcel->parcelPickUp?->created_at}}</td>
+                                                            </button>
+                                                        @else
+                                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                                wire:click="openPickUpModal">
+                                                                <i class="bi bi-person-plus me-1"></i>
+                                                                Pick Up
+                                                            </button>
+                                                        @endif
+                                                    @endif
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endif
+
+                            @endif
+                        </div>
                     </div>
-                </div>
                 @endif
 
                 <!-- Payments Tab -->
                 @if($activeTab === 'payments')
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">
-                            <i class="bi bi-cash-stack me-2"></i>
-                            Payment History
-                        </h5>
-                        <div class="d-flex gap-2">
-                            <select class="form-select form-select-sm" style="width: auto;"
-                                wire:model.live="paymentStatusFilter">
-                                <option value="">All Statuses</option>
-                                <option value="completed">Completed</option>
-                                <option value="pending">Pending</option>
-                                <option value="failed">Failed</option>
-                            </select>
-                            @php
-                            $totalPaid = $parcel->payments->where('status', 'completed')->sum('amount');
-                            $remainingBalance = $parcel->total_amount - $totalPaid;
-                            @endphp
-                            @if($remainingBalance > 0)
-                            <button class="btn btn-sm btn-primary" wire:click="openPaymentModal">
-                                <i class="bi bi-plus-circle me-2"></i>
-                                New Payment
-                            </button>
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-cash-stack me-2"></i>
+                                Payment History
+                            </h5>
+                            <div class="d-flex gap-2">
+                                <select class="form-select form-select-sm" style="width: auto;"
+                                    wire:model.live="paymentStatusFilter">
+                                    <option value="">All Statuses</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="failed">Failed</option>
+                                </select>
+                                @php
+                                    $totalPaid = $parcel->payments->where('status', 'completed')->sum('amount');
+                                    $remainingBalance = $parcel->total_amount - $totalPaid;
+                                @endphp
+                                @if($remainingBalance > 0)
+                                    <button class="btn btn-sm btn-primary" wire:click="openPaymentModal">
+                                        <i class="bi bi-plus-circle me-2"></i>
+                                        New Payment
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            @if($payments->count() > 0)
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Amount</th>
+                                                <th>Method</th>
+                                                <th>Reference</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($payments as $payment)
+                                                <tr>
+                                                    <td>{{ $payment->created_at->format('M d, Y H:i') }}</td>
+                                                    <td class="fw-bold">KES {{ number_format($payment->amount, 2) }}</td>
+                                                    <td>
+                                                        {{ ucfirst($payment->payment_method) }}
+                                                        @if($payment->payment_method === 'mpesa' && $payment->phone)
+                                                            <br>
+                                                            <small class="text-muted">{{ $payment->phone }}</small>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if($payment->reference_number)
+                                                            <code>{{ $payment->reference_number }}</code>
+                                                        @else
+                                                            <span class="text-muted">-</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @php
+                                                            $statusColors = [
+                                                                'completed' => 'success',
+                                                                'pending' => 'warning',
+                                                                'failed' => 'danger'
+                                                            ];
+                                                            $color = $statusColors[$payment->status] ?? 'secondary';
+                                                        @endphp
+                                                        <span class="badge bg-{{ $color }}">
+                                                            {{ ucfirst($payment->status) }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @if($payment->status === 'completed')
+                                                            <button class="btn btn-sm btn-outline-info"
+                                                                wire:click="showReceipt({{ $payment->id }})" title="View Receipt">
+                                                                <i class="bi bi-receipt"></i>
+                                                            </button>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-secondary">
+                                                <th colspan="1">Totals:</th>
+                                                <th class="fw-bold">KES {{ number_format($payments->sum('amount'), 2) }}</th>
+                                                <th colspan="4"></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                <div class="mt-3">
+                                    {{ $payments->links() }}
+                                </div>
+                            @else
+                                <div class="text-center py-5">
+                                    <i class="bi bi-cash-stack display-1 text-muted"></i>
+                                    <h4 class="mt-3">No Payments Found</h4>
+                                    <p class="text-muted">No payments have been recorded for this parcel yet.</p>
+                                    @if($remainingBalance > 0)
+                                        <button class="btn btn-primary" wire:click="openPaymentModal">
+                                            <i class="bi bi-plus-circle me-2"></i>
+                                            Record Payment
+                                        </button>
+                                    @endif
+                                </div>
                             @endif
                         </div>
                     </div>
-                    <div class="card-body">
-                        @if($payments->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Amount</th>
-                                        <th>Method</th>
-                                        <th>Reference</th>
-                                        <th>Status</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($payments as $payment)
-                                    <tr>
-                                        <td>{{ $payment->created_at->format('M d, Y H:i') }}</td>
-                                        <td class="fw-bold">KES {{ number_format($payment->amount, 2) }}</td>
-                                        <td>
-                                            {{ ucfirst($payment->payment_method) }}
-                                            @if($payment->payment_method === 'mpesa' && $payment->phone)
-                                            <br>
-                                            <small class="text-muted">{{ $payment->phone }}</small>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($payment->reference_number)
-                                            <code>{{ $payment->reference_number }}</code>
-                                            @else
-                                            <span class="text-muted">-</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @php
-                                            $statusColors = [
-                                            'completed' => 'success',
-                                            'pending' => 'warning',
-                                            'failed' => 'danger'
-                                            ];
-                                            $color = $statusColors[$payment->status] ?? 'secondary';
-                                            @endphp
-                                            <span class="badge bg-{{ $color }}">
-                                                {{ ucfirst($payment->status) }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            @if($payment->status === 'completed')
-                                            <button class="btn btn-sm btn-outline-info"
-                                                wire:click="showReceipt({{ $payment->id }})"
-                                                title="View Receipt">
-                                                <i class="bi bi-receipt"></i>
-                                            </button>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr class="table-secondary">
-                                        <th colspan="1">Totals:</th>
-                                        <th class="fw-bold">KES {{ number_format($payments->sum('amount'), 2) }}</th>
-                                        <th colspan="4"></th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <div class="mt-3">
-                            {{ $payments->links() }}
-                        </div>
-                        @else
-                        <div class="text-center py-5">
-                            <i class="bi bi-cash-stack display-1 text-muted"></i>
-                            <h4 class="mt-3">No Payments Found</h4>
-                            <p class="text-muted">No payments have been recorded for this parcel yet.</p>
-                            @if($remainingBalance > 0)
-                            <button class="btn btn-primary" wire:click="openPaymentModal">
-                                <i class="bi bi-plus-circle me-2"></i>
-                                Record Payment
-                            </button>
-                            @endif
-                        </div>
-                        @endif
-                    </div>
-                </div>
                 @endif
 
                 <!-- Tracking Tab -->
                 @if($activeTab === 'tracking')
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0">
-                            <i class="bi bi-map me-2"></i>
-                            Tracking History
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        @if($parcel->statuses->count() > 0)
-                        <div class="timeline">
-                            @foreach($parcel->statuses as $track)
-                            <div class="timeline-item">
-                                <div class="timeline-marker {{ $track->status === 'delivered' ? 'bg-success' : 'bg-primary' }}">
-                                    <i class="bi {{ $this->getStatusBadge($track->status)['icon'] }}"></i>
-                                </div>
-                                <div class="timeline-content">
-                                    <div class="d-flex justify-content-between">
-                                        <h6 class="mb-1">{{ ucfirst(str_replace('_', ' ', $track->status)) }}</h6>
-                                        <small class="text-muted">{{ $track->created_at->format('M d, Y H:i') }}</small>
-                                    </div>
-                                    @if($track->notes)
-                                    <p class="mb-0 text-muted">{{ $track->notes }}</p>
-                                    @endif
-                                    @if($track->otp && $track->otp_verified == false)
-                                    <strong class="text-muted">
-                                        <i class="bi bi-geo-alt me-1"></i>{{ $track->otp }}
-                                    </strong>
-                                    @endif
-                                </div>
-                            </div>
-                            @endforeach
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-map me-2"></i>
+                                Tracking History
+                            </h5>
                         </div>
-                        @else
-                        <div class="text-center py-5">
-                            <i class="bi bi-map display-1 text-muted"></i>
-                            <h4 class="mt-3">No Tracking Updates</h4>
-                            <p class="text-muted">Tracking information will appear here as the parcel moves.</p>
+                        <div class="card-body">
+                            @if($parcel->statuses->count() > 0)
+                                <div class="timeline">
+                                    @foreach($parcel->statuses as $track)
+                                        <div class="timeline-item">
+                                            <div
+                                                class="timeline-marker {{ $track->status === 'delivered' ? 'bg-success' : 'bg-primary' }}">
+                                                <i class="bi {{ $this->getStatusBadge($track->status)['icon'] }}"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <div class="d-flex justify-content-between">
+                                                    <h6 class="mb-1">{{ ucfirst(str_replace('_', ' ', $track->status)) }}</h6>
+                                                    <small class="text-muted">{{ $track->created_at->format('M d, Y H:i') }}</small>
+                                                </div>
+                                                @if($track->notes)
+                                                    <p class="mb-0 text-muted">{{ $track->notes }}</p>
+                                                @endif
+                                                @if($track->otp && $track->otp_verified == false)
+                                                    <strong class="text-muted">
+                                                        <i class="bi bi-geo-alt me-1"></i>{{ $track->otp }}
+                                                    </strong>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="text-center py-5">
+                                    <i class="bi bi-map display-1 text-muted"></i>
+                                    <h4 class="mt-3">No Tracking Updates</h4>
+                                    <p class="text-muted">Tracking information will appear here as the parcel moves.</p>
+                                </div>
+                            @endif
                         </div>
-                        @endif
                     </div>
-                </div>
                 @endif
             </div>
         </div>
 
         <!-- Payment Modal -->
         @if($showPaymentModal)
-        <div class="modal fade show d-block" id="paymentModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" wire:ignore.self>
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-cash-stack me-2"></i>
-                            Make Payment
-                        </h5>
+            <div class="modal fade show d-block" id="paymentModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);"
+                wire:ignore.self>
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-cash-stack me-2"></i>
+                                Make Payment
+                            </h5>
 
-                        <button type="button" class="btn-close" wire:click="closePaymentModal"></button>
-                    </div>
-                    <div class="modal-body">
-                        @if($showMpesaStatus)
-                        <!-- M-Pesa Status Display with All States -->
-                        <div class="mpesa-status-container text-center py-4">
+                            <button type="button" class="btn-close" wire:click="closePaymentModal"></button>
+                        </div>
+                        <div class="modal-body">
+                            @if($showMpesaStatus)
+                                <!-- M-Pesa Status Display with All States -->
+                                <div class="mpesa-status-container text-center py-4">
 
-                            <!-- Waiting for PIN State -->
-                            @if($paymentStatus === 'waiting_pin')
-                            <div class="waiting-pin-state">
-                                <div class="spinner-grow text-primary mb-3" style="width: 4rem; height: 4rem;" role="status">
-                                    <span class="visually-hidden">Loading...</span>
+                                    <!-- Waiting for PIN State -->
+                                    @if($paymentStatus === 'waiting_pin')
+                                        <div class="waiting-pin-state">
+                                            <div class="spinner-grow text-primary mb-3" style="width: 4rem; height: 4rem;"
+                                                role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <div class="phone-animation mb-3">
+                                                <i class="bi bi-phone fs-1 text-primary"></i>
+                                                <i class="bi bi-arrow-right-short fs-1 text-muted"></i>
+                                                <i class="bi bi-key fs-1 text-success"></i>
+                                            </div>
+                                            <h5 class="mb-3">Check Your Phone</h5>
+                                            <div class="alert alert-info text-start">
+                                                <i class="bi bi-info-circle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="progress mt-3" style="height: 5px;">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                                                    style="width: {{ ($statusCheckCount / $maxStatusChecks) * 100 }}%"></div>
+                                            </div>
+                                            <p class="text-muted small mt-2">
+                                                Waiting for your response... ({{ $statusCheckCount }}/{{ $maxStatusChecks }})
+                                            </p>
+                                            <button class="btn btn-outline-secondary mt-3" wire:click="closePaymentModal">
+                                                Cancel Payment
+                                            </button>
+                                        </div>
+
+                                        <!-- Payment Success State -->
+                                    @elseif($paymentStatus === 'success')
+                                        <div class="success-state">
+                                            <div class="success-animation mb-3">
+                                                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-success mb-3">Payment Successful!</h4>
+                                            <div class="alert alert-success text-start">
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+
+                                            @if($mpesaReceiptNumber)
+                                                <div class="receipt-details bg-light p-3 rounded text-start mb-3">
+                                                    <p class="mb-1"><strong>Receipt Number:</strong> {{ $mpesaReceiptNumber }}</p>
+                                                    <p class="mb-1"><strong>Amount:</strong> KES {{ number_format($paymentAmount, 2) }}
+                                                    </p>
+                                                    <p class="mb-1"><strong>Phone:</strong> {{ $paymentPhone }}</p>
+                                                    <p class="mb-0"><strong>Date:</strong> {{ now()->format('M d, Y H:i:s') }}</p>
+                                                </div>
+                                            @endif
+
+                                            <div class="mt-3">
+                                                <button class="btn btn-primary" wire:click="closePaymentModal">
+                                                    <i class="bi bi-check me-2"></i>
+                                                    Done
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Payment Cancelled State -->
+                                    @elseif($paymentStatus === 'cancelled')
+                                        <div class="cancelled-state">
+                                            <div class="cancelled-animation mb-3">
+                                                <i class="bi bi-x-circle-fill text-warning" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-warning mb-3">Payment Cancelled</h4>
+                                            <div class="alert alert-warning text-start">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary me-2" wire:click="retryPayment">
+                                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                                    Try Again
+                                                </button>
+                                                <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Payment Timeout State -->
+                                    @elseif($paymentStatus === 'timeout')
+                                        <div class="timeout-state">
+                                            <div class="timeout-animation mb-3">
+                                                <i class="bi bi-clock-history text-warning" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-warning mb-3">Payment Timeout</h4>
+                                            <div class="alert alert-warning text-start">
+                                                <i class="bi bi-hourglass-split me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary me-2" wire:click="retryPayment">
+                                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                                    Try Again
+                                                </button>
+                                                <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Payment Failed State (Insufficient Funds, Wrong PIN, etc) -->
+                                    @elseif($paymentStatus === 'failed')
+                                        <div class="failed-state">
+                                            <div class="failed-animation mb-3">
+                                                <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-danger mb-3">Payment Failed</h4>
+                                            <div class="alert alert-danger text-start">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary me-2" wire:click="retryPayment">
+                                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                                    Try Again
+                                                </button>
+                                                <button class="btn btn-outline-info me-2" wire:click="tryOtherMethod">
+                                                    <i class="bi bi-cash me-2"></i>
+                                                    Use Cash
+                                                </button>
+                                                <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Payment Initiation Failed State -->
+                                    @elseif($paymentStatus === 'initiation_failed')
+                                        <div class="initiation-failed-state">
+                                            <div class="failed-animation mb-3">
+                                                <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-danger mb-3">Failed to Initiate Payment</h4>
+                                            <div class="alert alert-danger text-start">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary me-2" wire:click="retryPayment">
+                                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                                    Try Again
+                                                </button>
+                                                <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Unknown State -->
+                                    @elseif($paymentStatus === 'unknown' || $paymentStatus === 'check_failed')
+                                        <div class="unknown-state">
+                                            <div class="unknown-animation mb-3">
+                                                <i class="bi bi-question-circle-fill text-warning" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-warning mb-3">Payment Status Unknown</h4>
+                                            <div class="alert alert-warning text-start">
+                                                <i class="bi bi-question-circle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary me-2" wire:click="retryPayment">
+                                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                                    Try Again
+                                                </button>
+                                                <button class="btn btn-outline-info me-2" wire:click="tryOtherMethod">
+                                                    <i class="bi bi-cash me-2"></i>
+                                                    Use Cash
+                                                </button>
+                                                <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Error State -->
+                                    @elseif($paymentStatus === 'error')
+                                        <div class="error-state">
+                                            <div class="error-animation mb-3">
+                                                <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 5rem;"></i>
+                                            </div>
+                                            <h4 class="text-danger mb-3">System Error</h4>
+                                            <div class="alert alert-danger text-start">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                                {{ $paymentStatusMessage }}
+                                            </div>
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary me-2" wire:click="retryPayment">
+                                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                                    Try Again
+                                                </button>
+                                                <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                                    Close
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
-                                <div class="phone-animation mb-3">
-                                    <i class="bi bi-phone fs-1 text-primary"></i>
-                                    <i class="bi bi-arrow-right-short fs-1 text-muted"></i>
-                                    <i class="bi bi-key fs-1 text-success"></i>
+
+                            @else
+                                <!-- Payment Form -->
+                                <div class="payment-summary alert alert-info mb-4">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Total Amount:</span>
+                                        <strong>KES {{ number_format($parcel->total_amount, 2) }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-1">
+                                        <span>Paid Amount:</span>
+                                        <strong class="text-success">KES
+                                            {{ number_format($parcel->payments->where('status', 'completed')->sum('amount'), 2) }}</strong>
+                                    </div>
+                                    <hr class="my-2">
+                                    <div class="d-flex justify-content-between fw-bold">
+                                        <span>Balance Due:</span>
+                                        <span class="text-danger">KES {{ number_format($paymentAmount, 2) }}</span>
+                                    </div>
                                 </div>
-                                <h5 class="mb-3">Check Your Phone</h5>
-                                <div class="alert alert-info text-start">
-                                    <i class="bi bi-info-circle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="progress mt-3" style="height: 5px;">
-                                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
-                                        style="width: {{ ($statusCheckCount / $maxStatusChecks) * 100 }}%"></div>
-                                </div>
-                                <p class="text-muted small mt-2">
-                                    Waiting for your response... ({{ $statusCheckCount }}/{{ $maxStatusChecks }})
-                                </p>
-                                <button class="btn btn-outline-secondary mt-3" wire:click="closePaymentModal">
-                                    Cancel Payment
+
+                                <form wire:submit.prevent="processPayment">
+                                    <div class="mb-3">
+                                        <label class="form-label required">Payment Amount</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">KES</span>
+                                            <input type="number"
+                                                class="form-control @error('paymentAmount') is-invalid @enderror"
+                                                wire:model="paymentAmount" step="0.01" min="1" max="{{ $paymentAmount }}"
+                                                readonly />
+                                        </div>
+                                        @error('paymentAmount')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label required">Payment Method</label>
+                                        <select class="form-select @error('paymentMethod') is-invalid @enderror"
+                                            wire:model.live="paymentMethod">
+                                            <option value="">Select payment method</option>
+                                            <option value="mpesa">M-Pesa</option>
+                                        </select>
+                                        @error('paymentMethod')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    @if($paymentMethod === 'mpesa')
+                                        <div class="mb-3">
+                                            <label class="form-label required">Phone Number</label>
+                                            <input type="text" class="form-control @error('paymentPhone') is-invalid @enderror"
+                                                wire:model="paymentPhone" placeholder="0712345678">
+                                            @error('paymentPhone')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            @enderror
+                                            <small class="text-muted">Enter the M-Pesa registered phone number</small>
+                                        </div>
+                                    @endif
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Notes</label>
+                                        <textarea class="form-control" wire:model="paymentNotes" rows="2"
+                                            placeholder="Any payment notes (optional)"></textarea>
+                                    </div>
+
+                                    @if($paymentMethod === 'mpesa')
+                                        <div class="alert alert-primary">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            <strong>M-Pesa Payment Steps:</strong>
+                                            <ol class="mb-0 mt-2">
+                                                <li>Click "Pay with M-Pesa" below</li>
+                                                <li>You'll receive an STK push on <strong>{{ $paymentPhone }}</strong></li>
+                                                <li>Enter your M-Pesa PIN on your phone</li>
+                                                <li>Wait for confirmation</li>
+                                            </ol>
+                                        </div>
+                                    @endif
+                                </form>
+                            @endif
+                        </div>
+
+                        @if(!$showMpesaStatus)
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" wire:click="closePaymentModal">
+                                    Cancel
+                                </button>
+                                <button type="button" class="btn btn-primary" wire:click="processPayment"
+                                    wire:loading.attr="disabled">
+                                    <span wire:loading.remove wire:target="processPayment">
+                                        <i class="bi bi-{{ $paymentMethod === 'mpesa' ? 'phone' : 'check-circle' }} me-2"></i>
+                                        {{ $paymentMethod === 'mpesa' ? 'Pay with M-Pesa' : 'Record Payment' }}
+                                    </span>
+                                    <span wire:loading wire:target="processPayment">
+                                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                        Processing...
+                                    </span>
                                 </button>
                             </div>
-
-                            <!-- Payment Success State -->
-                            @elseif($paymentStatus === 'success')
-                            <div class="success-state">
-                                <div class="success-animation mb-3">
-                                    <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-success mb-3">Payment Successful!</h4>
-                                <div class="alert alert-success text-start">
-                                    <i class="bi bi-check-circle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-
-                                @if($mpesaReceiptNumber)
-                                <div class="receipt-details bg-light p-3 rounded text-start mb-3">
-                                    <p class="mb-1"><strong>Receipt Number:</strong> {{ $mpesaReceiptNumber }}</p>
-                                    <p class="mb-1"><strong>Amount:</strong> KES {{ number_format($paymentAmount, 2) }}</p>
-                                    <p class="mb-1"><strong>Phone:</strong> {{ $paymentPhone }}</p>
-                                    <p class="mb-0"><strong>Date:</strong> {{ now()->format('M d, Y H:i:s') }}</p>
-                                </div>
-                                @endif
-
-                                <div class="mt-3">
-                                    <button class="btn btn-primary" wire:click="closePaymentModal">
-                                        <i class="bi bi-check me-2"></i>
-                                        Done
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Payment Cancelled State -->
-                            @elseif($paymentStatus === 'cancelled')
-                            <div class="cancelled-state">
-                                <div class="cancelled-animation mb-3">
-                                    <i class="bi bi-x-circle-fill text-warning" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-warning mb-3">Payment Cancelled</h4>
-                                <div class="alert alert-warning text-start">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="mt-4">
-                                    <button class="btn btn-primary me-2" wire:click="retryPayment">
-                                        <i class="bi bi-arrow-repeat me-2"></i>
-                                        Try Again
-                                    </button>
-                                    <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Payment Timeout State -->
-                            @elseif($paymentStatus === 'timeout')
-                            <div class="timeout-state">
-                                <div class="timeout-animation mb-3">
-                                    <i class="bi bi-clock-history text-warning" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-warning mb-3">Payment Timeout</h4>
-                                <div class="alert alert-warning text-start">
-                                    <i class="bi bi-hourglass-split me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="mt-4">
-                                    <button class="btn btn-primary me-2" wire:click="retryPayment">
-                                        <i class="bi bi-arrow-repeat me-2"></i>
-                                        Try Again
-                                    </button>
-                                    <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Payment Failed State (Insufficient Funds, Wrong PIN, etc) -->
-                            @elseif($paymentStatus === 'failed')
-                            <div class="failed-state">
-                                <div class="failed-animation mb-3">
-                                    <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-danger mb-3">Payment Failed</h4>
-                                <div class="alert alert-danger text-start">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="mt-4">
-                                    <button class="btn btn-primary me-2" wire:click="retryPayment">
-                                        <i class="bi bi-arrow-repeat me-2"></i>
-                                        Try Again
-                                    </button>
-                                    <button class="btn btn-outline-info me-2" wire:click="tryOtherMethod">
-                                        <i class="bi bi-cash me-2"></i>
-                                        Use Cash
-                                    </button>
-                                    <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Payment Initiation Failed State -->
-                            @elseif($paymentStatus === 'initiation_failed')
-                            <div class="initiation-failed-state">
-                                <div class="failed-animation mb-3">
-                                    <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-danger mb-3">Failed to Initiate Payment</h4>
-                                <div class="alert alert-danger text-start">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="mt-4">
-                                    <button class="btn btn-primary me-2" wire:click="retryPayment">
-                                        <i class="bi bi-arrow-repeat me-2"></i>
-                                        Try Again
-                                    </button>
-                                    <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Unknown State -->
-                            @elseif($paymentStatus === 'unknown' || $paymentStatus === 'check_failed')
-                            <div class="unknown-state">
-                                <div class="unknown-animation mb-3">
-                                    <i class="bi bi-question-circle-fill text-warning" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-warning mb-3">Payment Status Unknown</h4>
-                                <div class="alert alert-warning text-start">
-                                    <i class="bi bi-question-circle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="mt-4">
-                                    <button class="btn btn-primary me-2" wire:click="retryPayment">
-                                        <i class="bi bi-arrow-repeat me-2"></i>
-                                        Try Again
-                                    </button>
-                                    <button class="btn btn-outline-info me-2" wire:click="tryOtherMethod">
-                                        <i class="bi bi-cash me-2"></i>
-                                        Use Cash
-                                    </button>
-                                    <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Error State -->
-                            @elseif($paymentStatus === 'error')
-                            <div class="error-state">
-                                <div class="error-animation mb-3">
-                                    <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 5rem;"></i>
-                                </div>
-                                <h4 class="text-danger mb-3">System Error</h4>
-                                <div class="alert alert-danger text-start">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    {{ $paymentStatusMessage }}
-                                </div>
-                                <div class="mt-4">
-                                    <button class="btn btn-primary me-2" wire:click="retryPayment">
-                                        <i class="bi bi-arrow-repeat me-2"></i>
-                                        Try Again
-                                    </button>
-                                    <button class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-                            @endif
-                        </div>
-
-                        @else
-                        <!-- Payment Form -->
-                        <div class="payment-summary alert alert-info mb-4">
-                            <div class="d-flex justify-content-between">
-                                <span>Total Amount:</span>
-                                <strong>KES {{ number_format($parcel->total_amount, 2) }}</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mt-1">
-                                <span>Paid Amount:</span>
-                                <strong class="text-success">KES {{ number_format($parcel->payments->where('status', 'completed')->sum('amount'), 2) }}</strong>
-                            </div>
-                            <hr class="my-2">
-                            <div class="d-flex justify-content-between fw-bold">
-                                <span>Balance Due:</span>
-                                <span class="text-danger">KES {{ number_format($paymentAmount, 2) }}</span>
-                            </div>
-                        </div>
-
-                        <form wire:submit.prevent="processPayment">
-                            <div class="mb-3">
-                                <label class="form-label required">Payment Amount</label>
-                                <div class="input-group">
-                                    <span class="input-group-text">KES</span>
-                                    <input type="number"
-                                        class="form-control @error('paymentAmount') is-invalid @enderror"
-                                        wire:model="paymentAmount"
-                                        step="0.01"
-                                        min="1"
-                                        max="{{ $paymentAmount }}" readonly />
-                                </div>
-                                @error('paymentAmount')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label required">Payment Method</label>
-                                <select class="form-select @error('paymentMethod') is-invalid @enderror"
-                                    wire:model.live="paymentMethod">
-                                    <option value="">Select payment method</option>
-                                    <option value="mpesa">M-Pesa</option>
-                                </select>
-                                @error('paymentMethod')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            @if($paymentMethod === 'mpesa')
-                            <div class="mb-3">
-                                <label class="form-label required">Phone Number</label>
-                                <input type="text"
-                                    class="form-control @error('paymentPhone') is-invalid @enderror"
-                                    wire:model="paymentPhone"
-                                    placeholder="0712345678">
-                                @error('paymentPhone')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                                <small class="text-muted">Enter the M-Pesa registered phone number</small>
-                            </div>
-                            @endif
-
-                            <div class="mb-3">
-                                <label class="form-label">Notes</label>
-                                <textarea class="form-control"
-                                    wire:model="paymentNotes"
-                                    rows="2"
-                                    placeholder="Any payment notes (optional)"></textarea>
-                            </div>
-
-                            @if($paymentMethod === 'mpesa')
-                            <div class="alert alert-primary">
-                                <i class="bi bi-info-circle me-2"></i>
-                                <strong>M-Pesa Payment Steps:</strong>
-                                <ol class="mb-0 mt-2">
-                                    <li>Click "Pay with M-Pesa" below</li>
-                                    <li>You'll receive an STK push on <strong>{{ $paymentPhone }}</strong></li>
-                                    <li>Enter your M-Pesa PIN on your phone</li>
-                                    <li>Wait for confirmation</li>
-                                </ol>
-                            </div>
-                            @endif
-                        </form>
                         @endif
                     </div>
-
-                    @if(!$showMpesaStatus)
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" wire:click="closePaymentModal">
-                            Cancel
-                        </button>
-                        <button type="button" class="btn btn-primary" wire:click="processPayment" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="processPayment">
-                                <i class="bi bi-{{ $paymentMethod === 'mpesa' ? 'phone' : 'check-circle' }} me-2"></i>
-                                {{ $paymentMethod === 'mpesa' ? 'Pay with M-Pesa' : 'Record Payment' }}
-                            </span>
-                            <span wire:loading wire:target="processPayment">
-                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                                Processing...
-                            </span>
-                        </button>
-                    </div>
-                    @endif
                 </div>
             </div>
-        </div>
         @endif
 
 
         @if($pollingEnabled)
-        <div wire:poll.5s="checkMpesaStatus" class="d-none"></div>
+            <div wire:poll.5s="checkMpesaStatus" class="d-none"></div>
         @endif
 
 
         <!-- Error Modal -->
         @if($showErrorModal)
-        <div class="modal fade show d-block" id="errorModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5); display: block;" wire:ignore.self>
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            Error
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" wire:click="$set('showErrorModal', false)"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="d-flex align-items-start">
-                            <div class="flex-shrink-0 me-3">
-                                <i class="bi bi-exclamation-circle text-danger" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="mb-2 text-danger">Action Failed</h6>
-                                <p class="mb-0">{{ $errorMessage }}</p>
+            <div class="modal fade show d-block" id="errorModal" tabindex="-1"
+                style="background-color: rgba(0,0,0,0.5); display: block;" wire:ignore.self>
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                Error
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white"
+                                wire:click="$set('showErrorModal', false)"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-exclamation-circle text-danger" style="font-size: 2.5rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-2 text-danger">Action Failed</h6>
+                                    <p class="mb-0">{{ $errorMessage }}</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" wire:click="$set('showErrorModal', false)">
-                            <i class="bi bi-x me-2"></i>
-                            Close
-                        </button>
-                        @if(str_contains($errorMessage, 'not fully paid'))
-                        <button type="button" class="btn btn-primary" wire:click="openPaymentModal">
-                            <i class="bi bi-cash me-2"></i>
-                            Make Payment
-                        </button>
-                        @endif
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                wire:click="$set('showErrorModal', false)">
+                                <i class="bi bi-x me-2"></i>
+                                Close
+                            </button>
+                            @if(str_contains($errorMessage, 'not fully paid'))
+                                <button type="button" class="btn btn-primary" wire:click="openPaymentModal">
+                                    <i class="bi bi-cash me-2"></i>
+                                    Make Payment
+                                </button>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         @endif
 
         <!-- Optional: Click outside to close -->
         @if($showErrorModal)
-        <script>
-            document.addEventListener('click', function(e) {
-                if (e.target.classList.contains('modal') && e.target.id === 'errorModal') {
-                    @this.set('showErrorModal', false);
-                }
-            });
-        </script>
+            <script>
+                document.addEventListener('click', function (e) {
+                    if (e.target.classList.contains('modal') && e.target.id === 'errorModal') {
+                        @this.set('showErrorModal', false);
+                    }
+                });
+            </script>
         @endif
 
 
         <!-- Success Modal -->
         @if($showSuccessModal)
-        <div class="modal fade show d-block" id="successModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5); display: block;" wire:ignore.self>
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bg-success text-white">
-                        <h5 class="modal-title">
-                            <i class="bi bi-check-circle-fill me-2"></i>
-                            Success
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" wire:click="closeSuccessModal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="d-flex align-items-start">
-                            <div class="flex-shrink-0 me-3">
-                                <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <div class="flex-grow-1">
-                                <p class="mb-0">{{ $successMessage }}</p>
-                            </div>
+            <div class="modal fade show d-block" id="successModal" tabindex="-1"
+                style="background-color: rgba(0,0,0,0.5); display: block;" wire:ignore.self>
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                Success
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" wire:click="closeSuccessModal"></button>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-success" wire:click="closeSuccessModal">
-                            <i class="bi bi-check me-2"></i>
-                            OK
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @endif
-
-        @if($showDriverVerificationModal)
-        <div class="modal fade show d-block" id="paymentModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-cash-stack me-2"></i>
-                            Assign Driver
-                        </h5>
-                        <button type="button" class="btn-close" wire:click="closeDriverVerificationModal"></button>
-                    </div>
-                    <form wire:submit.prevent="verifyDriverCode">
                         <div class="modal-body">
-                            <!-- Driver Information -->
-                            <div class="driver-info-card mb-4 p-3 bg-light rounded border">
-                                <h6 class="text-primary mb-3">Selected Driver Information</h6>
-
-                                @if($selectedDriver)
-                                <div class="driver-details">
-                                    <div class="d-flex align-items-center mb-2">
-                                        <div class="driver-avatar me-3">
-                                            @if($selectedDriver->profile_photo)
-                                            <img src="{{ $selectedDriver->profile_photo }}" alt="{{ $selectedDriver->full_name }}" class="rounded-circle" width="50" height="50">
-                                            @else
-                                            <div class="avatar-placeholder bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle" style="width: 50px; height: 50px;">
-                                                <i class="bi bi-person fs-4"></i>
-                                            </div>
-                                            @endif
-                                        </div>
-                                        <div>
-                                            <h5 class="mb-1">{{ $selectedDriver->full_name }}</h5>
-                                            <p class="mb-0 text-muted small">
-                                                <i class="bi bi-telephone me-1"></i> {{ $selectedDriver->phone }}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div class="row mt-2 small">
-                                        <div class="col-6">
-                                            <span class="text-muted">Driver ID:</span>
-                                            <span class="fw-medium ms-1">#{{ $selectedDriver->id }}</span>
-                                        </div>
-                                        <div class="col-6">
-                                            <span class="text-muted">Status:</span>
-                                            <span class="badge {{ $selectedDriver->is_available ? 'bg-success' : 'bg-warning' }} ms-1">
-                                                {{ $selectedDriver->is_available ? 'Available' : 'Busy' }}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    @if($selectedDriver->vehicle)
-                                    <div class="mt-2 pt-2 border-top">
-                                        <div class="row">
-                                            <div class="col-6">
-                                                <span class="text-muted">Vehicle:</span>
-                                                <span class="fw-medium ms-1">{{ $selectedDriver->vehicle->make ?? '' }} {{ $selectedDriver->vehicle->model ?? '' }}</span>
-                                            </div>
-                                            <div class="col-6">
-                                                <span class="text-muted">Plate:</span>
-                                                <span class="fw-medium ms-1">{{ $selectedDriver->vehicle->plate_number ?? 'N/A' }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @endif
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
                                 </div>
-                                @else
-                                <div class="text-center py-3">
-                                    <i class="bi bi-person-x fs-1 text-muted mb-2"></i>
-                                    <p class="mb-0 text-muted">No driver selected</p>
-                                    <small class="text-muted">Please select a driver first</small>
+                                <div class="flex-grow-1">
+                                    <p class="mb-0">{{ $successMessage }}</p>
                                 </div>
-                                @endif
-                            </div>
-
-                            <!-- Code Input Section -->
-                            <div class="code-input-section mb-3">
-                                <label for="driverCode" class="form-label fw-medium">
-                                    <i class="bi bi-key me-1"></i>
-                                    Enter Driver Assignment Code
-                                </label>
-                                <div class="input-group">
-                                    <input type="text"
-                                        class="form-control form-control-lg"
-                                        id="driverCode"
-                                        wire:model="driver_code"
-                                        placeholder="Enter 6-digit code"
-                                        maxlength="6"
-                                        autocomplete="off">
-                                    <span class="input-group-text bg-light">
-                                        <i class="bi bi-shield-lock text-muted"></i>
-                                    </span>
-                                </div>
-                                @error('driver_code')
-                                <span class="text-danger small mt-1">{{ $message }}</span>
-                                @enderror
-                                <div class="form-text">
-                                    <i class="bi bi-info-circle me-1"></i>
-                                    Enter the 6-digit code sent to the driver's phone
-                                </div>
-
-                                @if($driverVerificationError)
-                                <div class="text-danger small mt-1">
-                                    {{ $driverVerificationError }}
-                                </div>
-                                @endif
-
-
-                            </div>
-
-                            <!-- Additional Info -->
-                            <div class="alert alert-info py-2 small">
-                                <i class="bi bi-exclamation-triangle me-2"></i>
-                                This code is required to verify driver assignment. The driver should provide this code.
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" wire:click="closeDriverVerificationModal">
-                                <i class="bi bi-x me-1"></i>
-                                Cancel
-                            </button>
-                            <button type="button" class="btn btn-primary"
-                                wire:click="verifyDriverCode">
-                                <span wire:loading.remove wire:target="verifyDriverCode">
-                                    <i class="bi bi-check-circle me-1"></i>
-                                    Verify & Issue
-                                </span>
-                                <span wire:loading wire:target="verifyDriverCode">
-                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                    Verifying...
-                                </span>
+                            <button type="button" class="btn btn-success" wire:click="closeSuccessModal">
+                                <i class="bi bi-check me-2"></i>
+                                OK
                             </button>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
+
+        @if($showDriverVerificationModal)
+            <div class="modal fade show d-block" id="paymentModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-cash-stack me-2"></i>
+                                Assign Driver
+                            </h5>
+                            <button type="button" class="btn-close" wire:click="closeDriverVerificationModal"></button>
+                        </div>
+                        <form wire:submit.prevent="verifyDriverCode">
+                            <div class="modal-body">
+                                <!-- Driver Information -->
+                                <div class="driver-info-card mb-4 p-3 bg-light rounded border">
+                                    <h6 class="text-primary mb-3">Selected Driver Information</h6>
+
+                                    @if($selectedDriver)
+                                        <div class="driver-details">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="driver-avatar me-3">
+                                                    @if($selectedDriver->profile_photo)
+                                                        <img src="{{ $selectedDriver->profile_photo }}"
+                                                            alt="{{ $selectedDriver->full_name }}" class="rounded-circle" width="50"
+                                                            height="50">
+                                                    @else
+                                                        <div class="avatar-placeholder bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle"
+                                                            style="width: 50px; height: 50px;">
+                                                            <i class="bi bi-person fs-4"></i>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <div>
+                                                    <h5 class="mb-1">{{ $selectedDriver->full_name }}</h5>
+                                                    <p class="mb-0 text-muted small">
+                                                        <i class="bi bi-telephone me-1"></i> {{ $selectedDriver->phone }}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div class="row mt-2 small">
+                                                <div class="col-6">
+                                                    <span class="text-muted">Driver ID:</span>
+                                                    <span class="fw-medium ms-1">#{{ $selectedDriver->id }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <span class="text-muted">Status:</span>
+                                                    <span
+                                                        class="badge {{ $selectedDriver->is_available ? 'bg-success' : 'bg-warning' }} ms-1">
+                                                        {{ $selectedDriver->is_available ? 'Available' : 'Busy' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            @if($selectedDriver->vehicle)
+                                                <div class="mt-2 pt-2 border-top">
+                                                    <div class="row">
+                                                        <div class="col-6">
+                                                            <span class="text-muted">Vehicle:</span>
+                                                            <span class="fw-medium ms-1">{{ $selectedDriver->vehicle->make ?? '' }}
+                                                                {{ $selectedDriver->vehicle->model ?? '' }}</span>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <span class="text-muted">Plate:</span>
+                                                            <span
+                                                                class="fw-medium ms-1">{{ $selectedDriver->vehicle->plate_number ?? 'N/A' }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <div class="text-center py-3">
+                                            <i class="bi bi-person-x fs-1 text-muted mb-2"></i>
+                                            <p class="mb-0 text-muted">No driver selected</p>
+                                            <small class="text-muted">Please select a driver first</small>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <!-- Code Input Section -->
+                                <div class="code-input-section mb-3">
+                                    <label for="driverCode" class="form-label fw-medium">
+                                        <i class="bi bi-key me-1"></i>
+                                        Enter Driver Assignment Code
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control form-control-lg" id="driverCode"
+                                            wire:model="driver_code" placeholder="Enter 6-digit code" maxlength="6"
+                                            autocomplete="off">
+                                        <span class="input-group-text bg-light">
+                                            <i class="bi bi-shield-lock text-muted"></i>
+                                        </span>
+                                    </div>
+                                    @error('driver_code')
+                                        <span class="text-danger small mt-1">{{ $message }}</span>
+                                    @enderror
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Enter the 6-digit code sent to the driver's phone
+                                    </div>
+
+                                    @if($driverVerificationError)
+                                        <div class="text-danger small mt-1">
+                                            {{ $driverVerificationError }}
+                                        </div>
+                                    @endif
+
+
+                                </div>
+
+                                <!-- Additional Info -->
+                                <div class="alert alert-info py-2 small">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    This code is required to verify driver assignment. The driver should provide this code.
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary"
+                                    wire:click="closeDriverVerificationModal">
+                                    <i class="bi bi-x me-1"></i>
+                                    Cancel
+                                </button>
+                                <button type="button" class="btn btn-primary" wire:click="verifyDriverCode">
+                                    <span wire:loading.remove wire:target="verifyDriverCode">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Verify & Issue
+                                    </span>
+                                    <span wire:loading wire:target="verifyDriverCode">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        Verifying...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         @endif
 
 
         @if($showPickUpModal)
-        <div class="modal fade show d-block" id="pickupModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-box-seam me-2"></i>
-                            Parcel Pickup Verification
-                        </h5>
-                        <button type="button" class="btn-close" wire:click="closePickUpModal"></button>
-                    </div>
-                    <form wire:submit.prevent="verifyPickup">
-                        <div class="modal-body">
-                            <!-- Parcel Information Banner -->
-                            <div class="parcel-info-banner bg-primary bg-opacity-10 p-3 rounded-3 mb-4 border-start border-primary border-4">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="text-muted small">Parcel Number</span>
-                                        <h4 class="mb-0 text-primary">{{ $parcel->parcel_id }}</h4>
-                                    </div>
-                                    <div class="text-end">
-                                        <span class="text-muted small">Status</span>
+            <div class="modal fade show d-block" id="pickupModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-box-seam me-2"></i>
+                                Parcel Pickup Verification
+                            </h5>
+                            <button type="button" class="btn-close" wire:click="closePickUpModal"></button>
+                        </div>
+                        <form wire:submit.prevent="verifyPickup">
+                            <div class="modal-body">
+                                <!-- Parcel Information Banner -->
+                                <div
+                                    class="parcel-info-banner bg-primary bg-opacity-10 p-3 rounded-3 mb-4 border-start border-primary border-4">
+                                    <div class="d-flex justify-content-between align-items-center">
                                         <div>
-                                            <span class="badge bg-primary">{{ ucfirst($parcel->current_status) }}</span>
+                                            <span class="text-muted small">Parcel Number</span>
+                                            <h4 class="mb-0 text-primary">{{ $parcel->parcel_id }}</h4>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="text-muted small">Status</span>
+                                            <div>
+                                                <span class="badge bg-primary">{{ ucfirst($parcel->current_status) }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2 g-3">
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">From</small>
+                                            <p class="mb-0 fw-medium">{{ $parcel->senderTown?->county?->name }}</p>
+                                            <p class="mb-0 fw-medium">{{ $parcel->senderTown->name }}</p>
+                                            <p class="mb-0 fw-medium">{{ $parcel->senderPickUpDropOffPoint->name }}</p>
+                                            <p class="mb-0 fw-medium">{{ $parcel->senderPickUpDropOffPoint->address }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">To</small>
+                                            <p class="mb-0 fw-medium">{{ $parcel->receiverTown?->county?->name }}</p>
+                                            <p class="mb-0 fw-medium">{{ $parcel->receiverTown->name }}</p>
+                                            <p class="mb-0 fw-medium">{{ $parcel->deliveryStation->name }}</p>
+                                            <p class="mb-0 fw-medium">{{ $parcel->deliveryStation->address }}</p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row mt-2 g-3">
-                                    <div class="col-md-6">
-                                        <small class="text-muted d-block">From</small>
-                                        <p class="mb-0 fw-medium">{{ $parcel->senderTown?->county?->name }}</p>
-                                        <p class="mb-0 fw-medium">{{ $parcel->senderTown->name }}</p>
-                                        <p class="mb-0 fw-medium">{{ $parcel->senderPickUpDropOffPoint->name }}</p>
-                                        <p class="mb-0 fw-medium">{{ $parcel->senderPickUpDropOffPoint->address }}</p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <small class="text-muted d-block">To</small>
-                                        <p class="mb-0 fw-medium">{{ $parcel->receiverTown?->county?->name }}</p>
-                                        <p class="mb-0 fw-medium">{{ $parcel->receiverTown->name }}</p>
-                                        <p class="mb-0 fw-medium">{{ $parcel->deliveryStation->name }}</p>
-                                        <p class="mb-0 fw-medium">{{ $parcel->deliveryStation->address }}</p>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <!-- Owner Information (Read-only) -->
-                            <div class="owner-info-card mb-4 p-3 bg-light rounded border">
-                                <h6 class="text-primary mb-3">
-                                    <i class="bi bi-person-badge me-2"></i>
-                                    Parcel Owner Details
-                                </h6>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <small class="text-muted d-block">Full Name</small>
-                                        <p class="fw-medium">{{ $parcel->receiver_name }}</p>
+                                <!-- Owner Information (Read-only) -->
+                                <div class="owner-info-card mb-4 p-3 bg-light rounded border">
+                                    <h6 class="text-primary mb-3">
+                                        <i class="bi bi-person-badge me-2"></i>
+                                        Parcel Owner Details
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <small class="text-muted d-block">Full Name</small>
+                                            <p class="fw-medium">{{ $parcel->receiver_name }}</p>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <small class="text-muted d-block">Phone Number</small>
+                                            <p class="fw-medium">{{ $parcel->receiver_phone }}</p>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <small class="text-muted d-block">ID Number</small>
+                                            <p class="fw-medium">{{ $parcel->receiver_id_number ?? 'Not provided' }}</p>
+                                        </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <small class="text-muted d-block">Phone Number</small>
-                                        <p class="fw-medium">{{ $parcel->receiver_phone }}</p>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <small class="text-muted d-block">ID Number</small>
-                                        <p class="fw-medium">{{ $parcel->receiver_id_number ?? 'Not provided' }}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Pickup Person Selection -->
-                            <div class="pickup-person-section mb-4">
-                                <h6 class="mb-3">
-                                    <i class="bi bi-person-check me-2"></i>
-                                    Who is picking up the parcel?
-                                </h6>
-                                <div class="btn-group w-100" role="group">
-                                    <input type="radio" class="btn-check" name="pickupPerson" id="ownerPickup"
-                                        wire:model.live="pickup_person_type" value="owner" autocomplete="off">
-                                    <label class="btn btn-outline-primary" for="ownerPickup">
-                                        <i class="bi bi-person me-2"></i>
-                                        Owner
-                                    </label>
-
-                                    <input type="radio" class="btn-check" name="pickupPerson" id="otherPickup"
-                                        wire:model.live="pickup_person_type" value="other" autocomplete="off">
-                                    <label class="btn btn-outline-primary" for="otherPickup">
-                                        <i class="bi bi-people me-2"></i>
-                                        Other Person
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Other Person Details Form (shown only when 'other' is selected) -->
-                            @if($pickup_person_type === 'other')
-                            <div class="other-person-card mb-4 p-3 bg-light rounded border" x-data x-init="$el.scrollIntoView({ behavior: 'smooth', block: 'center' })">
-                                <h6 class="text-primary mb-3">
-                                    <i class="bi bi-person-plus me-2"></i>
-                                    Person Picking Up Details
-                                </h6>
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control @error('picker_name') is-invalid @enderror"
-                                            wire:model="picker_name" placeholder="Enter full name">
-                                        @error('picker_name')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Phone Number <span class="text-danger">*</span></label>
-                                        <input type="tel" class="form-control @error('picker_phone') is-invalid @enderror"
-                                            wire:model="picker_phone" placeholder="Enter phone number">
-                                        @error('picker_phone')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">ID Number <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control @error('picker_id_number') is-invalid @enderror"
-                                            wire:model="picker_id_number" placeholder="Enter ID number">
-                                        @error('picker_id_number')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Relationship to Owner</label>
-                                        <input type="text" class="form-control"
-                                            wire:model="picker_relationship" placeholder="e.g., Family, Friend, Colleague">
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label">Reason for picking up (Optional)</label>
-                                        <textarea class="form-control" wire:model="picker_reason" rows="2"
-                                            placeholder="Brief reason why they're picking up on behalf of the owner"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-                            @endif
-
-                            <!-- Verification Code Section -->
-                            <div class="code-input-section mb-3">
-                                <label for="pickupCode" class="form-label fw-medium">
-                                    <i class="bi bi-key me-1"></i>
-                                    Enter Pickup Verification Code
-                                </label>
-                                <div class="input-group">
-                                    <input type="text"
-                                        class="form-control form-control-lg @error('pickup_code') is-invalid @enderror"
-                                        id="pickupCode"
-                                        wire:model="pickup_code"
-                                        placeholder="Enter 6-digit code"
-                                        maxlength="6"
-                                        autocomplete="off">
-                                    <span class="input-group-text bg-light">
-                                        <i class="bi bi-shield-lock text-muted"></i>
-                                    </span>
-                                </div>
-                                @error('pickup_code')
-                                <span class="text-danger small mt-1">{{ $message }}</span>
-                                @enderror
-                                <div class="form-text">
-                                    <i class="bi bi-info-circle me-1"></i>
-                                    Enter the verification code provided to the recipient
                                 </div>
 
-                                @if($pickupVerificationError)
-                                <div class="text-danger small mt-1">
-                                    {{ $pickupVerificationError }}
+                                <!-- Pickup Person Selection -->
+                                <div class="pickup-person-section mb-4">
+                                    <h6 class="mb-3">
+                                        <i class="bi bi-person-check me-2"></i>
+                                        Who is picking up the parcel?
+                                    </h6>
+                                    <div class="btn-group w-100" role="group">
+                                        <input type="radio" class="btn-check" name="pickupPerson" id="ownerPickup"
+                                            wire:model.live="pickup_person_type" value="owner" autocomplete="off">
+                                        <label class="btn btn-outline-primary" for="ownerPickup">
+                                            <i class="bi bi-person me-2"></i>
+                                            Owner
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="pickupPerson" id="otherPickup"
+                                            wire:model.live="pickup_person_type" value="other" autocomplete="off">
+                                        <label class="btn btn-outline-primary" for="otherPickup">
+                                            <i class="bi bi-people me-2"></i>
+                                            Other Person
+                                        </label>
+                                    </div>
                                 </div>
+
+                                <!-- Other Person Details Form (shown only when 'other' is selected) -->
+                                @if($pickup_person_type === 'other')
+                                    <div class="other-person-card mb-4 p-3 bg-light rounded border" x-data
+                                        x-init="$el.scrollIntoView({ behavior: 'smooth', block: 'center' })">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="bi bi-person-plus me-2"></i>
+                                            Person Picking Up Details
+                                        </h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                                <input type="text"
+                                                    class="form-control @error('picker_name') is-invalid @enderror"
+                                                    wire:model="picker_name" placeholder="Enter full name">
+                                                @error('picker_name')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Phone Number <span
+                                                        class="text-danger">*</span></label>
+                                                <input type="tel"
+                                                    class="form-control @error('picker_phone') is-invalid @enderror"
+                                                    wire:model="picker_phone" placeholder="Enter phone number">
+                                                @error('picker_phone')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">ID Number <span class="text-danger">*</span></label>
+                                                <input type="text"
+                                                    class="form-control @error('picker_id_number') is-invalid @enderror"
+                                                    wire:model="picker_id_number" placeholder="Enter ID number">
+                                                @error('picker_id_number')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Relationship to Owner</label>
+                                                <input type="text" class="form-control" wire:model="picker_relationship"
+                                                    placeholder="e.g., Family, Friend, Colleague">
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Reason for picking up (Optional)</label>
+                                                <textarea class="form-control" wire:model="picker_reason" rows="2"
+                                                    placeholder="Brief reason why they're picking up on behalf of the owner"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
                                 @endif
-                            </div>
 
-                            <!-- Terms and Conditions -->
-                            <div class="form-check mt-3">
-                                <input class="form-check-input" type="checkbox" wire:model="confirm_terms" id="confirmTerms">
-                                <label class="form-check-label small" for="confirmTerms">
-                                    I confirm that the information provided is accurate and I have verified the identity of the person picking up the parcel.
-                                </label>
-                                @error('confirm_terms')
-                                <div class="text-danger small mt-1">{{ $message }}</div>
-                                @enderror
+                                <!-- Verification Code Section -->
+                                <div class="code-input-section mb-3">
+                                    <label for="pickupCode" class="form-label fw-medium">
+                                        <i class="bi bi-key me-1"></i>
+                                        Enter Pickup Verification Code
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="text"
+                                            class="form-control form-control-lg @error('pickup_code') is-invalid @enderror"
+                                            id="pickupCode" wire:model="pickup_code" placeholder="Enter 6-digit code"
+                                            maxlength="6" autocomplete="off">
+                                        <span class="input-group-text bg-light">
+                                            <i class="bi bi-shield-lock text-muted"></i>
+                                        </span>
+                                    </div>
+                                    @error('pickup_code')
+                                        <span class="text-danger small mt-1">{{ $message }}</span>
+                                    @enderror
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Enter the verification code provided to the recipient
+                                    </div>
+
+                                    @if($pickupVerificationError)
+                                        <div class="text-danger small mt-1">
+                                            {{ $pickupVerificationError }}
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input" type="checkbox" wire:model="confirm_terms"
+                                        id="confirmTerms">
+                                    <label class="form-check-label small" for="confirmTerms">
+                                        I confirm that the information provided is accurate and I have verified the identity
+                                        of the person picking up the parcel.
+                                    </label>
+                                    @error('confirm_terms')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" wire:click="closePickUpModal">
-                                <i class="bi bi-x me-1"></i>
-                                Cancel
-                            </button>
-                            <button type="submit" class="btn btn-primary"
-                                wire:loading.attr="disabled">
-                                <span wire:loading.remove wire:target="verifyPickup">
-                                    <i class="bi bi-check-circle me-1"></i>
-                                    Complete Pickup
-                                </span>
-                                <span wire:loading wire:target="verifyPickup">
-                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                    Processing...
-                                </span>
-                            </button>
-                        </div>
-                    </form>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" wire:click="closePickUpModal">
+                                    <i class="bi bi-x me-1"></i>
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                                    <span wire:loading.remove wire:target="verifyPickup">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Complete Pickup
+                                    </span>
+                                    <span wire:loading wire:target="verifyPickup">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        Processing...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
-        </div>
         @endif
 
         <!-- Assign Driver Modal -->
         @if($activeTab === 'overview' && !$parcel->driver)
-        <div class="modal fade" id="assignDriverModal" tabindex="-1" wire:ignore.self>
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-person-plus me-2"></i>
-                            Assign Driver
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Select a driver to assign to this parcel:</p>
-                        <!-- Driver selection form would go here -->
-                        <p class="text-muted">Driver list coming soon...</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" class="btn btn-primary" disabled>Assign Driver</button>
+            <div class="modal fade" id="assignDriverModal" tabindex="-1" wire:ignore.self>
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-person-plus me-2"></i>
+                                Assign Driver
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Select a driver to assign to this parcel:</p>
+                            <!-- Driver selection form would go here -->
+                            <p class="text-muted">Driver list coming soon...</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" disabled>Assign Driver</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         @endif
 
         <!-- Receipt Modal -->
         <!-- Receipt Modal -->
         @if($showReceiptModal && $selectedPayment)
-        <div class="modal fade show d-block" id="receiptModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" wire:ignore.self>
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title">
-                            <i class="bi bi-receipt me-2"></i>
-                            Payment Receipt
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" wire:click="closeReceiptModal"></button>
-                    </div>
-                    <div class="modal-body p-0">
-                        <!-- Receipt Content -->
-                        <div id="receipt-content" class="receipt-container p-4">
-                            <!-- Header -->
-                            <div class="text-center mb-4">
-                                <div class="company-logo mb-3">
-                                    <i class="bi bi-box-seam fs-1 text-primary"></i>
+            <div class="modal fade show d-block" id="receiptModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);"
+                wire:ignore.self>
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-receipt me-2"></i>
+                                Payment Receipt
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" wire:click="closeReceiptModal"></button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <!-- Receipt Content -->
+                            <div id="receipt-content" class="receipt-container p-4">
+                                <!-- Header -->
+                                <div class="text-center mb-4">
+                                    <div class="company-logo mb-3">
+                                        <i class="bi bi-box-seam fs-1 text-primary"></i>
+                                    </div>
+                                    <h3 class="mb-1">{{ $receiptData['company_details']['name'] }}</h3>
+                                    <p class="text-muted mb-0">{{ $receiptData['company_details']['address'] }}</p>
+                                    <p class="text-muted small mb-0">
+                                        Tel: {{ $receiptData['company_details']['phone'] }} |
+                                        Email: {{ $receiptData['company_details']['email'] }}
+                                    </p>
+                                    <p class="text-muted small">PIN: {{ $receiptData['company_details']['pin'] }}</p>
+                                    <hr class="my-3">
+                                    <h4 class="mb-0">PAYMENT RECEIPT</h4>
+                                    <p class="text-muted small">Receipt No:
+                                        <strong>{{ $receiptData['receipt_number'] }}</strong>
+                                    </p>
                                 </div>
-                                <h3 class="mb-1">{{ $receiptData['company_details']['name'] }}</h3>
-                                <p class="text-muted mb-0">{{ $receiptData['company_details']['address'] }}</p>
-                                <p class="text-muted small mb-0">
-                                    Tel: {{ $receiptData['company_details']['phone'] }} |
-                                    Email: {{ $receiptData['company_details']['email'] }}
-                                </p>
-                                <p class="text-muted small">PIN: {{ $receiptData['company_details']['pin'] }}</p>
-                                <hr class="my-3">
-                                <h4 class="mb-0">PAYMENT RECEIPT</h4>
-                                <p class="text-muted small">Receipt No: <strong>{{ $receiptData['receipt_number'] }}</strong></p>
-                            </div>
 
-                            <!-- Receipt Body -->
-                            <div class="row mb-4">
-                                <div class="col-6">
-                                    <table class="table table-sm table-borderless">
-                                        <tr>
-                                            <td class="fw-bold">Date:</td>
-                                            <td>{{ $selectedPayment->created_at->format('F d, Y H:i:s') }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-bold">Parcel #:</td>
-                                            <td>{{ $selectedPayment->parcel->parcel_id }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-bold">Payment Method:</td>
-                                            <td>{{ ucfirst($selectedPayment->payment_method) }}</td>
-                                        </tr>
-                                        @if($selectedPayment->reference_number)
-                                        <tr>
-                                            <td class="fw-bold">Reference:</td>
-                                            <td><code>{{ $selectedPayment->reference_number }}</code></td>
-                                        </tr>
-                                        @endif
-                                    </table>
-                                </div>
-                                <div class="col-6">
-                                    <table class="table table-sm table-borderless">
-                                        <tr>
-                                            <td class="fw-bold">Customer Name:</td>
-                                            <td>{{ $selectedPayment->parcel->sender_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="fw-bold">Customer Phone:</td>
-                                            <td>{{ $selectedPayment->parcel->sender_phone }}</td>
-                                        </tr>
-                                        @if($selectedPayment->parcel->sender_email)
-                                        <tr>
-                                            <td class="fw-bold">Customer Email:</td>
-                                            <td>{{ $selectedPayment->parcel->sender_email }}</td>
-                                        </tr>
-                                        @endif
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- Parcel Details Section -->
-                            <div class="card mb-4">
-                                <div class="card-header bg-light">
-                                    <strong><i class="bi bi-box-seam me-2"></i>Parcel Details</strong>
-                                </div>
-                                <div class="card-body p-0">
-                                    <table class="table table-bordered mb-0">
-                                        <tbody>
+                                <!-- Receipt Body -->
+                                <div class="row mb-4">
+                                    <div class="col-6">
+                                        <table class="table table-sm table-borderless">
                                             <tr>
-                                                <td class="bg-light" style="width: 40%;"><strong>Parcel Type:</strong></td>
-                                                <td>{{ ucfirst($selectedPayment->parcel->parcel_type) }}</td>
+                                                <td class="fw-bold">Date:</td>
+                                                <td>{{ $selectedPayment->created_at->format('F d, Y H:i:s') }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="bg-light"><strong>Weight:</strong></td>
-                                                <td>{{ number_format($selectedPayment->parcel->weight, 2) }} {{ $selectedPayment->parcel->weight_unit }}</td>
-                                            </tr>
-                                            @if($selectedPayment->parcel->length && $selectedPayment->parcel->width && $selectedPayment->parcel->height)
-                                            <tr>
-                                                <td class="bg-light"><strong>Dimensions:</strong></td>
-                                                <td>{{ $selectedPayment->parcel->length }} × {{ $selectedPayment->parcel->width }} × {{ $selectedPayment->parcel->height }} {{ $selectedPayment->parcel->dimension_unit }}</td>
-                                            </tr>
-                                            @endif
-                                            <tr>
-                                                <td class="bg-light"><strong>From:</strong></td>
-                                                <td>{{ $selectedPayment->parcel->senderTown->name ?? 'N/A' }} → {{ $selectedPayment->parcel->receiverTown->name ?? 'N/A' }}</td>
+                                                <td class="fw-bold">Parcel #:</td>
+                                                <td>{{ $selectedPayment->parcel->parcel_id }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="bg-light"><strong>Sender:</strong></td>
-                                                <td>{{ $selectedPayment->parcel->sender_name }} ({{ $selectedPayment->parcel->sender_phone }})</td>
+                                                <td class="fw-bold">Payment Method:</td>
+                                                <td>{{ ucfirst($selectedPayment->payment_method) }}</td>
                                             </tr>
-                                            <tr>
-                                                <td class="bg-light"><strong>Receiver:</strong></td>
-                                                <td>{{ $selectedPayment->parcel->receiver_name }} ({{ $selectedPayment->parcel->receiver_phone }})</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- Price Breakdown Section -->
-                            <div class="card mb-4">
-                                <div class="card-header bg-light">
-                                    <strong><i class="bi bi-calculator me-2"></i>Price Breakdown</strong>
-                                </div>
-                                <div class="card-body p-0">
-                                    <table class="table table-bordered mb-0">
-                                        <tbody>
-                                            <tr>
-                                                <td class="bg-light" style="width: 60%;"><strong>Base Price:</strong></td>
-                                                <td class="text-end">KES {{ number_format($selectedPayment->parcel->base_price, 2) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="bg-light"><strong>Weight Charge:</strong></td>
-                                                <td class="text-end">KES {{ number_format($selectedPayment->parcel->weight_charge, 2) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="bg-light"><strong>Distance Charge:</strong></td>
-                                                <td class="text-end">KES {{ number_format($selectedPayment->parcel->distance_charge, 2) }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="bg-light"><strong>Special Handling Charge:</strong></td>
-                                                <td class="text-end">KES {{ number_format($selectedPayment->parcel->special_handling_charge, 2) }}</td>
-                                            </tr>
-                                            @if($selectedPayment->parcel->insurance_required)
-                                            <tr>
-                                                <td class="bg-light"><strong>Insurance Charge:</strong></td>
-                                                <td class="text-end">KES {{ number_format($selectedPayment->parcel->insurance_charge, 2) }}</td>
-                                            </tr>
-                                            @endif
-                                            <tr>
-                                                <td class="bg-light"><strong>Tax (16%):</strong></td>
-                                                <td class="text-end">KES {{ number_format($selectedPayment->parcel->tax_amount, 2) }}</td>
-                                            </tr>
-                                            @if($selectedPayment->parcel->discount_amount > 0)
-                                            <tr>
-                                                <td class="bg-light text-success"><strong>Discount:</strong></td>
-                                                <td class="text-end text-success">-KES {{ number_format($selectedPayment->parcel->discount_amount, 2) }}</td>
-                                            </tr>
-                                            @endif
-                                            <tr class="table-primary">
-                                                <td class="bg-primary text-white"><strong>Subtotal:</strong></td>
-                                                <td class="text-end fw-bold text-primary">KES {{ number_format($selectedPayment->parcel->total_amount, 2) }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- Payment Details Section -->
-                            <div class="card mb-4">
-                                <div class="card-header bg-light">
-                                    <strong><i class="bi bi-cash-stack me-2"></i>Payment Details</strong>
-                                </div>
-                                <div class="card-body p-0">
-                                    <table class="table table-bordered mb-0">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Description</th>
-                                                <th class="text-end">Amount (KES)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>Payment for Parcel #{{ $selectedPayment->parcel->parcel_id }}</td>
-                                                <td class="text-end fw-bold text-success">{{ number_format($selectedPayment->amount, 2) }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- Payment Summary -->
-                            <div class="card mb-4">
-                                <div class="card-header bg-light">
-                                    <strong><i class="bi bi-pie-chart me-2"></i>Payment Summary</strong>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <table class="table table-sm table-borderless">
+                                            @if($selectedPayment->reference_number)
                                                 <tr>
-                                                    <td>Total Parcel Amount:</td>
-                                                    <td class="text-end">KES {{ number_format($selectedPayment->parcel->total_amount, 2) }}</td>
+                                                    <td class="fw-bold">Reference:</td>
+                                                    <td><code>{{ $selectedPayment->reference_number }}</code></td>
                                                 </tr>
-                                                @if($receiptData['previous_payments_total'] > 0)
+                                            @endif
+                                        </table>
+                                    </div>
+                                    <div class="col-6">
+                                        <table class="table table-sm table-borderless">
+                                            <tr>
+                                                <td class="fw-bold">Customer Name:</td>
+                                                <td>{{ $selectedPayment->parcel->sender_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Customer Phone:</td>
+                                                <td>{{ $selectedPayment->parcel->sender_phone }}</td>
+                                            </tr>
+                                            @if($selectedPayment->parcel->sender_email)
                                                 <tr>
-                                                    <td>Previous Payments:</td>
-                                                    <td class="text-end">KES {{ number_format($receiptData['previous_payments_total'], 2) }}</td>
+                                                    <td class="fw-bold">Customer Email:</td>
+                                                    <td>{{ $selectedPayment->parcel->sender_email }}</td>
                                                 </tr>
-                                                @endif
-                                            </table>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <table class="table table-sm table-borderless">
-                                                <tr class="border-top">
-                                                    <td class="fw-bold">Current Payment:</td>
-                                                    <td class="text-end fw-bold text-success">KES {{ number_format($selectedPayment->amount, 2) }}</td>
-                                                </tr>
-                                                <tr class="border-top">
-                                                    <td class="fw-bold">Total Paid:</td>
-                                                    <td class="text-end fw-bold">KES {{ number_format($receiptData['total_paid'], 2) }}</td>
+                                            @endif
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Parcel Details Section -->
+                                <div class="card mb-4">
+                                    <div class="card-header bg-light">
+                                        <strong><i class="bi bi-box-seam me-2"></i>Parcel Details</strong>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <table class="table table-bordered mb-0">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="bg-light" style="width: 40%;"><strong>Parcel Type:</strong>
+                                                    </td>
+                                                    <td>{{ ucfirst($selectedPayment->parcel->parcel_type) }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="fw-bold">Remaining Balance:</td>
-                                                    <td class="text-end fw-bold {{ ($selectedPayment->parcel->total_amount - $receiptData['total_paid']) > 0 ? 'text-danger' : 'text-success' }}">
-                                                        KES {{ number_format($selectedPayment->parcel->total_amount - $receiptData['total_paid'], 2) }}
+                                                    <td class="bg-light"><strong>Weight:</strong></td>
+                                                    <td>{{ number_format($selectedPayment->parcel->weight, 2) }}
+                                                        {{ $selectedPayment->parcel->weight_unit }}
                                                     </td>
                                                 </tr>
-                                            </table>
-                                        </div>
+                                                @if($selectedPayment->parcel->length && $selectedPayment->parcel->width && $selectedPayment->parcel->height)
+                                                    <tr>
+                                                        <td class="bg-light"><strong>Dimensions:</strong></td>
+                                                        <td>{{ $selectedPayment->parcel->length }} ×
+                                                            {{ $selectedPayment->parcel->width }} ×
+                                                            {{ $selectedPayment->parcel->height }}
+                                                            {{ $selectedPayment->parcel->dimension_unit }}
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                                <tr>
+                                                    <td class="bg-light"><strong>From:</strong></td>
+                                                    <td>{{ $selectedPayment->parcel->senderTown->name ?? 'N/A' }} →
+                                                        {{ $selectedPayment->parcel->receiverTown->name ?? 'N/A' }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="bg-light"><strong>Sender:</strong></td>
+                                                    <td>{{ $selectedPayment->parcel->sender_name }}
+                                                        ({{ $selectedPayment->parcel->sender_phone }})</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="bg-light"><strong>Receiver:</strong></td>
+                                                    <td>{{ $selectedPayment->parcel->receiver_name }}
+                                                        ({{ $selectedPayment->parcel->receiver_phone }})</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
+                                </div>
 
-                                    <!-- Progress Bar -->
-                                    @php
-                                    $percentagePaid = ($receiptData['total_paid'] / $selectedPayment->parcel->total_amount) * 100;
-                                    @endphp
-                                    <div class="mt-3">
-                                        <div class="d-flex justify-content-between mb-1">
-                                            <small>Payment Progress</small>
-                                            <small>{{ number_format($percentagePaid, 1) }}% Paid</small>
+                                <!-- Price Breakdown Section -->
+                                <div class="card mb-4">
+                                    <div class="card-header bg-light">
+                                        <strong><i class="bi bi-calculator me-2"></i>Price Breakdown</strong>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <table class="table table-bordered mb-0">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="bg-light" style="width: 60%;"><strong>Base Price:</strong>
+                                                    </td>
+                                                    <td class="text-end">KES
+                                                        {{ number_format($selectedPayment->parcel->base_price, 2) }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="bg-light"><strong>Weight Charge:</strong></td>
+                                                    <td class="text-end">KES
+                                                        {{ number_format($selectedPayment->parcel->weight_charge, 2) }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="bg-light"><strong>Distance Charge:</strong></td>
+                                                    <td class="text-end">KES
+                                                        {{ number_format($selectedPayment->parcel->distance_charge, 2) }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="bg-light"><strong>Special Handling Charge:</strong></td>
+                                                    <td class="text-end">KES
+                                                        {{ number_format($selectedPayment->parcel->special_handling_charge, 2) }}
+                                                    </td>
+                                                </tr>
+                                                @if($selectedPayment->parcel->insurance_required)
+                                                    <tr>
+                                                        <td class="bg-light"><strong>Insurance Charge:</strong></td>
+                                                        <td class="text-end">KES
+                                                            {{ number_format($selectedPayment->parcel->insurance_charge, 2) }}
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                                <tr>
+                                                    <td class="bg-light"><strong>Tax (16%):</strong></td>
+                                                    <td class="text-end">KES
+                                                        {{ number_format($selectedPayment->parcel->tax_amount, 2) }}
+                                                    </td>
+                                                </tr>
+                                                @if($selectedPayment->parcel->discount_amount > 0)
+                                                    <tr>
+                                                        <td class="bg-light text-success"><strong>Discount:</strong></td>
+                                                        <td class="text-end text-success">-KES
+                                                            {{ number_format($selectedPayment->parcel->discount_amount, 2) }}
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                                <tr class="table-primary">
+                                                    <td class="bg-primary text-white"><strong>Subtotal:</strong></td>
+                                                    <td class="text-end fw-bold text-primary">KES
+                                                        {{ number_format($selectedPayment->parcel->total_amount, 2) }}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Payment Details Section -->
+                                <div class="card mb-4">
+                                    <div class="card-header bg-light">
+                                        <strong><i class="bi bi-cash-stack me-2"></i>Payment Details</strong>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <table class="table table-bordered mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Description</th>
+                                                    <th class="text-end">Amount (KES)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Payment for Parcel #{{ $selectedPayment->parcel->parcel_id }}</td>
+                                                    <td class="text-end fw-bold text-success">
+                                                        {{ number_format($selectedPayment->amount, 2) }}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Payment Summary -->
+                                <div class="card mb-4">
+                                    <div class="card-header bg-light">
+                                        <strong><i class="bi bi-pie-chart me-2"></i>Payment Summary</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <table class="table table-sm table-borderless">
+                                                    <tr>
+                                                        <td>Total Parcel Amount:</td>
+                                                        <td class="text-end">KES
+                                                            {{ number_format($selectedPayment->parcel->total_amount, 2) }}
+                                                        </td>
+                                                    </tr>
+                                                    @if($receiptData['previous_payments_total'] > 0)
+                                                        <tr>
+                                                            <td>Previous Payments:</td>
+                                                            <td class="text-end">KES
+                                                                {{ number_format($receiptData['previous_payments_total'], 2) }}
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                </table>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <table class="table table-sm table-borderless">
+                                                    <tr class="border-top">
+                                                        <td class="fw-bold">Current Payment:</td>
+                                                        <td class="text-end fw-bold text-success">KES
+                                                            {{ number_format($selectedPayment->amount, 2) }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="border-top">
+                                                        <td class="fw-bold">Total Paid:</td>
+                                                        <td class="text-end fw-bold">KES
+                                                            {{ number_format($receiptData['total_paid'], 2) }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="fw-bold">Remaining Balance:</td>
+                                                        <td
+                                                            class="text-end fw-bold {{ ($selectedPayment->parcel->total_amount - $receiptData['total_paid']) > 0 ? 'text-danger' : 'text-success' }}">
+                                                            KES
+                                                            {{ number_format($selectedPayment->parcel->total_amount - $receiptData['total_paid'], 2) }}
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
                                         </div>
-                                        <div class="progress" style="height: 8px;">
-                                            <div class="progress-bar bg-success"
-                                                role="progressbar"
-                                                style="width: {{ $percentagePaid }}%"
-                                                aria-valuenow="{{ $percentagePaid }}"
-                                                aria-valuemin="0"
-                                                aria-valuemax="100">
+
+                                        <!-- Progress Bar -->
+                                        @php
+                                            $percentagePaid = ($receiptData['total_paid'] / $selectedPayment->parcel->total_amount) * 100;
+                                        @endphp
+                                        <div class="mt-3">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <small>Payment Progress</small>
+                                                <small>{{ number_format($percentagePaid, 1) }}% Paid</small>
+                                            </div>
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-success" role="progressbar"
+                                                    style="width: {{ $percentagePaid }}%"
+                                                    aria-valuenow="{{ $percentagePaid }}" aria-valuemin="0"
+                                                    aria-valuemax="100">
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- Payment History (if multiple payments) -->
-                            @if($receiptData['payment_breakdown']->count() > 1)
-                            <div class="card mb-4">
-                                <div class="card-header bg-light">
-                                    <strong><i class="bi bi-clock-history me-2"></i>Payment History</strong>
-                                </div>
-                                <div class="card-body p-0">
-                                    <div class="table-responsive">
-                                        <table class="table table-sm mb-0">
-                                            <thead class="table-light">
-                                                <tr>
-                                                    <th>Date</th>
-                                                    <th>Receipt No</th>
-                                                    <th>Method</th>
-                                                    <th class="text-end">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach($receiptData['payment_breakdown'] as $payment)
-                                                <tr>
-                                                    <td>{{ $payment->created_at->format('Y-m-d H:i') }}</td>
-                                                    <td><small class="text-muted">{{ $payment->reference_number ?? 'N/A' }}</small></td>
-                                                    <td>
-                                                        @if($payment->payment_method === 'mpesa')
-                                                        <i class="bi bi-phone text-success"></i>
-                                                        @elseif($payment->payment_method === 'cash')
-                                                        <i class="bi bi-cash text-success"></i>
-                                                        @else
-                                                        <i class="bi bi-credit-card"></i>
-                                                        @endif
-                                                        {{ ucfirst($payment->payment_method) }}
-                                                    </td>
-                                                    <td class="text-end">KES {{ number_format($payment->amount, 2) }}</td>
-                                                </tr>
-                                                @endforeach
-                                            </tbody>
-                                            <tfoot class="table-light">
-                                                <tr>
-                                                    <th colspan="3" class="text-end">Total Paid:</th>
-                                                    <th class="text-end">KES {{ number_format($receiptData['total_paid'], 2) }}</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
+                                <!-- Payment History (if multiple payments) -->
+                                @if($receiptData['payment_breakdown']->count() > 1)
+                                    <div class="card mb-4">
+                                        <div class="card-header bg-light">
+                                            <strong><i class="bi bi-clock-history me-2"></i>Payment History</strong>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-sm mb-0">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Date</th>
+                                                            <th>Receipt No</th>
+                                                            <th>Method</th>
+                                                            <th class="text-end">Amount</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach($receiptData['payment_breakdown'] as $payment)
+                                                            <tr>
+                                                                <td>{{ $payment->created_at->format('Y-m-d H:i') }}</td>
+                                                                <td><small
+                                                                        class="text-muted">{{ $payment->reference_number ?? 'N/A' }}</small>
+                                                                </td>
+                                                                <td>
+                                                                    @if($payment->payment_method === 'mpesa')
+                                                                        <i class="bi bi-phone text-success"></i>
+                                                                    @elseif($payment->payment_method === 'cash')
+                                                                        <i class="bi bi-cash text-success"></i>
+                                                                    @else
+                                                                        <i class="bi bi-credit-card"></i>
+                                                                    @endif
+                                                                    {{ ucfirst($payment->payment_method) }}
+                                                                </td>
+                                                                <td class="text-end">KES {{ number_format($payment->amount, 2) }}
+                                                                </td>
+                                                            </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                    <tfoot class="table-light">
+                                                        <tr>
+                                                            <th colspan="3" class="text-end">Total Paid:</th>
+                                                            <th class="text-end">KES
+                                                                {{ number_format($receiptData['total_paid'], 2) }}
+                                                            </th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <!-- QR Code (if available) -->
+                                @if($receiptData['qr_code_url'])
+                                    <div class="text-center mb-4">
+                                        <img src="{{ $receiptData['qr_code_url'] }}" alt="QR Code"
+                                            style="width: 100px; height: 100px;">
+                                        <p class="text-muted small mt-2">Scan to verify receipt</p>
+                                    </div>
+                                @endif
+
+                                <!-- Footer -->
+                                <div class="text-center mt-4">
+                                    <div class="border-top pt-3">
+                                        <p class="mb-0"><strong>Thank you for choosing
+                                                {{ $receiptData['company_details']['name'] }}!</strong></p>
+                                        <p class="text-muted small mb-0">This is a computer generated receipt and does not
+                                            require a signature.</p>
+                                        <p class="text-muted small">For inquiries, please contact us at
+                                            {{ $receiptData['company_details']['phone'] }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
-                            @endif
-
-                            <!-- QR Code (if available) -->
-                            @if($receiptData['qr_code_url'])
-                            <div class="text-center mb-4">
-                                <img src="{{ $receiptData['qr_code_url'] }}" alt="QR Code" style="width: 100px; height: 100px;">
-                                <p class="text-muted small mt-2">Scan to verify receipt</p>
-                            </div>
-                            @endif
-
-                            <!-- Footer -->
-                            <div class="text-center mt-4">
-                                <div class="border-top pt-3">
-                                    <p class="mb-0"><strong>Thank you for choosing {{ $receiptData['company_details']['name'] }}!</strong></p>
-                                    <p class="text-muted small mb-0">This is a computer generated receipt and does not require a signature.</p>
-                                    <p class="text-muted small">For inquiries, please contact us at {{ $receiptData['company_details']['phone'] }}</p>
-                                </div>
-                            </div>
                         </div>
+                        <!-- <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" wire:click="closeReceiptModal">
+                                    <i class="bi bi-x me-2"></i>
+                                    Close
+                                </button>
+                                <button type="button" class="btn btn-success" wire:click="sendReceiptWhatsApp">
+                                    <i class="bi bi-whatsapp me-2"></i>
+                                    WhatsApp
+                                </button>
+                                <button type="button" class="btn btn-info text-white" wire:click="sendReceiptEmail">
+                                    <i class="bi bi-envelope me-2"></i>
+                                    Email
+                                </button>
+                                <button type="button" class="btn btn-primary" wire:click="sendReceiptSMS">
+                                    <i class="bi bi-chat-dots me-2"></i>
+                                    SMS
+                                </button>
+                                <button type="button" class="btn btn-secondary" wire:click="printReceipt">
+                                    <i class="bi bi-printer me-2"></i>
+                                    Print
+                                </button>
+                            </div> -->
                     </div>
-                    <!-- <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" wire:click="closeReceiptModal">
-                            <i class="bi bi-x me-2"></i>
-                            Close
-                        </button>
-                        <button type="button" class="btn btn-success" wire:click="sendReceiptWhatsApp">
-                            <i class="bi bi-whatsapp me-2"></i>
-                            WhatsApp
-                        </button>
-                        <button type="button" class="btn btn-info text-white" wire:click="sendReceiptEmail">
-                            <i class="bi bi-envelope me-2"></i>
-                            Email
-                        </button>
-                        <button type="button" class="btn btn-primary" wire:click="sendReceiptSMS">
-                            <i class="bi bi-chat-dots me-2"></i>
-                            SMS
-                        </button>
-                        <button type="button" class="btn btn-secondary" wire:click="printReceipt">
-                            <i class="bi bi-printer me-2"></i>
-                            Print
-                        </button>
-                    </div> -->
                 </div>
             </div>
-        </div>
         @endif
 
         <style>
@@ -2394,6 +2518,33 @@
             }
         </style>
 
+
+        <style>
+            .parcel-image-card {
+                border: 1px solid var(--border-color);
+                border-radius: 10px;
+                overflow: hidden;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .parcel-image-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            }
+
+            .parcel-image-thumb {
+                height: 160px;
+                width: 100%;
+                object-fit: cover;
+                background: #f8f9fa;
+            }
+
+            .parcel-image-link {
+                display: block;
+                cursor: zoom-in;
+            }
+        </style>
+
         <script>
             function confirmCancel(parcelNumber) {
                 if (confirm(`Are you sure you want to cancel parcel #${parcelNumber}?`)) {
@@ -2402,7 +2553,7 @@
             }
 
             // Close modal when clicking outside
-            document.addEventListener('click', function(e) {
+            document.addEventListener('click', function (e) {
                 if (e.target.classList.contains('modal') && e.target.id === 'paymentModal') {
                     @this.call('closePaymentModal');
                 }
@@ -2481,7 +2632,7 @@
                 // Auto-format code input to uppercase or handle specific formatting
                 const codeInput = document.getElementById('driverCode');
                 if (codeInput) {
-                    codeInput.addEventListener('input', function(e) {
+                    codeInput.addEventListener('input', function (e) {
                         // Option 1: Force uppercase
                         // this.value = this.value.toUpperCase();
 
