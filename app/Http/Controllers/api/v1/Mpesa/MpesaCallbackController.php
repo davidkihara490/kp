@@ -63,17 +63,25 @@ class MpesaCallbackController extends Controller
                 $payment = $response['payment'];
                 $parcel = $payment->parcel;
 
-                $parcel->updateParcelStatus(
-                    Parcel::STATUS_BOOKED,
-                    null,
-                    null,
-                    null,
-                    // Auth::guard('customer')->user()->id,
-                    // Customer::class,
-                    'Parcel paid and booked',
-                    null,
-                    null,
-                );
+                // Customer web bookings stay in 'created' after payment until
+                // the origin PUDO physically receives and accepts the parcel
+                // (POST /parcels/{id}/accept moves created → booked).
+                // Partner-mobile bookings are already 'booked' at creation.
+                if ($parcel->booking_source !== 'web') {
+                    $parcel->updateParcelStatus(
+                        Parcel::STATUS_BOOKED,
+                        null,
+                        null,
+                        null,
+                        'Parcel paid and booked',
+                        null,
+                        null,
+                    );
+                } else {
+                    Log::info('Web parcel paid — awaiting origin PUDO acceptance', [
+                        'parcel' => $parcel->parcel_id,
+                    ]);
+                }
                 //Sending email to admins
                 try {
                     Log::info('Created Parcel. Sending notification to admin');

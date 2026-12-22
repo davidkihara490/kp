@@ -122,8 +122,18 @@ class ParcelBookingController extends Controller
 
     public function accept(Request $request, int $parcel)
     {
-        return $this->transition($request, $parcel, function ($p, $partner, $user) {
+        return $this->transition($request, $parcel, function ($p, $partner, $user) use ($request) {
             $this->requireStation($user, $partner, $p->sender_pick_up_drop_off_point_id);
+            // Station-level guard: only the exact origin PUDO point the client
+            // selected may accept this parcel (not any station of the partner).
+            $data = $request->validate(['station_id' => 'nullable|integer']);
+            if (isset($data['station_id'])) {
+                abort_unless(
+                    (string) $data['station_id'] === (string) $p->sender_pick_up_drop_off_point_id,
+                    403,
+                    'This parcel is for a different pickup station.'
+                );
+            }
             abort_unless($p->current_status === Parcel::STATUS_CREATED && $p->canBeAccepted() && $p->payment_status === 'paid', 409, 'A paid customer web booking in created status is required.');
             $p->pha_id = $user->parcelHandlingAssistant?->id;
             $this->record($p, $user, Parcel::STATUS_BOOKED, $p->sender_pick_up_drop_off_point_id, 'Accepted by origin station');
