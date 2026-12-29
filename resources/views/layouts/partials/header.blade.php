@@ -91,41 +91,53 @@
     line-height: 1.3;
 }
 
-/* Mobile */
-@media (max-width: 768px) {
+@media (max-width: 991.98px) {
 
     .pudo-navbar {
-        padding: 5px 0;
+        width: 100%;
+        max-width: 100vw;
     }
 
     .pudo-navbar > .container {
+        display: flex;
         flex-wrap: wrap;
-        gap: 0;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 100%;
         padding-left: 12px;
         padding-right: 12px;
+        gap: 0;
+        box-sizing: border-box;
     }
 
     .pudo-navbar .pudo-brand {
         flex: 1 1 0;
         min-width: 0;
+        max-width: calc(100% - 55px);
         margin: 0;
         padding: 0;
         overflow: hidden;
     }
 
     .pudo-navbar .pudo-logo {
+        display: block;
         width: auto;
-        height: 60px;
-        max-width: min(220px, 100%);
+        height: 55px;
+        max-width: 100%;
         object-fit: contain;
         object-position: left center;
     }
 
     .pudo-navbar .navbar-toggler {
-        flex: 0 0 auto;
-        flex-shrink: 0;
-        margin-left: 8px;
-        padding: 8px 10px;
+        display: block;
+        flex: 0 0 44px;
+        width: 44px;
+        min-width: 44px;
+        margin-left: auto;
+        padding: 8px;
+        position: relative;
+        z-index: 10;
     }
 
     .pudo-navbar .navbar-collapse {
@@ -134,26 +146,11 @@
         min-width: 0;
         margin-top: 10px;
     }
-
-    .pudo-navbar .navbar-nav {
-        width: 100%;
-    }
-
-    .pudo-navbar .navbar-nav .nav-link {
-        padding: 10px 12px !important;
-    }
-
-    .pudo-navbar .navbar-collapse > .d-flex {
-        flex-wrap: wrap;
-        margin-bottom: 10px;
-    }
 }
 
-/* Extra small screens */
-@media (max-width: 375px) {
+@media (max-width: 400px) {
     .pudo-navbar .pudo-logo {
-        height: 50px;
-        max-width: 180px;
+        height: 45px;
     }
 }
 </style>
