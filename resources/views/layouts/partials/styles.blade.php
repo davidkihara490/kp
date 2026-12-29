@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Main CSS -->
-<!-- <link rel="stylesheet" href="{{ asset('ui/css/app.css') }}"> -->
+<link rel="stylesheet" href="{{ asset('ui/css/app.css') }}">
 
 <!-- TinyMCE (if needed) -->
 @stack('editor-styles')

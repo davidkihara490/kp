@@ -29,7 +29,7 @@ class SubCategories extends Component
             $this->showDeleteModal = false;
             session()->flash('success', 'Sub Category deleted successfully');
         } catch (\Throwable $th) {
-            return redirect()->company_route('sub-categories.index')->with(['error', 'Error deleting sub-category :' . $th->getMessage()]);
+            return redirect()->route('sub-categories.index')->with(['error', 'Error deleting sub-category :' . $th->getMessage()]);
         }
     }
 

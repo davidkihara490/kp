@@ -29,7 +29,7 @@ class Items extends Component
             $this->showDeleteModal = false;
             session()->flash('success', 'Item deleted successfully');
         } catch (\Throwable $th) {
-            return redirect()->company_route('sub-categories.index')->with(['error', 'Error deleting item :' . $th->getMessage()]);
+            return redirect()->route('sub-categories.index')->with(['error', 'Error deleting item :' . $th->getMessage()]);
         }
     }
 
