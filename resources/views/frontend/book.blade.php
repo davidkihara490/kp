@@ -661,6 +661,9 @@
                                         @if($point->hours ?? false)
                                         <span><i class="bi bi-clock"></i>{{ $point->hours }}</span>
                                         @endif
+                                        @if($point->capacity )
+                                        <span><i class="bi bi-box"></i>{{ $point->capacity }}</span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -684,6 +687,9 @@
                                         @endif
                                         @if($point->hours ?? false)
                                         <span><i class="bi bi-clock"></i>{{ $point->hours }}</span>
+                                        @endif
+                                        @if($point->capacity )
+                                        <span><i class="bi bi-box"></i>{{ $point->capacity }}</span>
                                         @endif
                                     </div>
                                 </div>
