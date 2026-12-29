@@ -932,22 +932,6 @@
                     <input type="number" min="0" step="1" value="0" class="form-control"
                            name="items[${idx}][declared_value]" data-declared>
                 </div>
-                <div class="col-md-6 d-flex flex-column justify-content-end">
-                    <div class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox"
-                               name="items[${idx}][insurance_required]" value="1" id="ins${idx}" data-insurance>
-                        <label class="form-check-label" for="ins${idx}" style="font-size:.85rem">
-                            Add insurance (2% of declared value)
-                        </label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox"
-                               name="items[${idx}][payment_on_delivery]" value="1" id="pod${idx}" data-pod>
-                        <label class="form-check-label" for="pod${idx}" style="font-size:.85rem">
-                            Customer will pay on delivery
-                        </label>
-                    </div>
-                </div>
             </div>
         </div>`;
             }
