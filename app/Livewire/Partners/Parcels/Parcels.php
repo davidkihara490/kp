@@ -197,7 +197,7 @@ class Parcels extends Component
             // return $query->whereHas('parcelPayouts', function (Builder $q) {
             //     $q->where('partner_id', $this->loggedUser->partner->id);
             // });
-            return $query->where('partner_id', $this->loggedUser->partner->id);
+            return $query->where('transport_partner_id', $this->loggedUser->partner->id);
         }
 
         // Pickup / drop-off partner owner
