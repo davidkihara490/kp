@@ -18,13 +18,11 @@
 }
 
 /* ===== BASE ===== */
-html, body {
+body {
     font-family: 'Inter', sans-serif;
     color: var(--text-dark);
     background: var(--light-bg);
     padding-top: 80px;
-    overflow-x: hidden;
-    max-width: 100%;
 }
 
 a {

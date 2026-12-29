@@ -1,4 +1,4 @@
-<style>
+{{-- <style>
     .pudo-navbar .pudo-brand {
         display: flex;
         align-items: center;
@@ -48,6 +48,114 @@
             flex-basis: 100%;
         }
     }
+</style> --}}
+
+<style>
+/* ==============================
+   PUDO NAVBAR
+================================ */
+
+.pudo-navbar {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+}
+
+.pudo-navbar > .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Brand */
+.pudo-navbar .pudo-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    margin-right: 20px;
+}
+
+.pudo-navbar .pudo-logo {
+    display: block;
+    width: auto;
+    height: 75px;
+    max-width: 240px;
+    object-fit: contain;
+}
+
+.pudo-navbar .brand-text small {
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+    .pudo-navbar {
+        padding: 5px 0;
+    }
+
+    .pudo-navbar > .container {
+        flex-wrap: wrap;
+        gap: 0;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .pudo-navbar .pudo-brand {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .pudo-navbar .pudo-logo {
+        width: auto;
+        height: 60px;
+        max-width: min(220px, 100%);
+        object-fit: contain;
+        object-position: left center;
+    }
+
+    .pudo-navbar .navbar-toggler {
+        flex: 0 0 auto;
+        flex-shrink: 0;
+        margin-left: 8px;
+        padding: 8px 10px;
+    }
+
+    .pudo-navbar .navbar-collapse {
+        flex-basis: 100%;
+        width: 100%;
+        min-width: 0;
+        margin-top: 10px;
+    }
+
+    .pudo-navbar .navbar-nav {
+        width: 100%;
+    }
+
+    .pudo-navbar .navbar-nav .nav-link {
+        padding: 10px 12px !important;
+    }
+
+    .pudo-navbar .navbar-collapse > .d-flex {
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 375px) {
+    .pudo-navbar .pudo-logo {
+        height: 50px;
+        max-width: 180px;
+    }
+}
 </style>
 
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top pudo-navbar">
