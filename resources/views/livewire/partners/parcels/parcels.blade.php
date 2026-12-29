@@ -833,10 +833,10 @@
                                         </div>
                                         @else
                                         <span class="unassigned">Not assigned</span>
-                                        <button class="assign-btn" wire:click="showAssignDriver({{ $parcel->id }})">
+                                        <!-- <button class="assign-btn" wire:click="showAssignDriver({{ $parcel->id }})">
                                             <i class="bi bi-person-plus me-1"></i>
                                             Assign Driver
-                                        </button>
+                                        </button> -->
                                         @endif
                                     </div>
                                 </td>
@@ -1273,10 +1273,10 @@
                                             @if ($parcel->currentStatus()->driver_id)
                                             {{ $parcel->currentStatus()->driver->full_name }}
                                             @else
-                                            <button class="assign-btn" wire:click="showAssignDriver({{ $parcel->id }})">
+                                            <!-- <button class="assign-btn" wire:click="showAssignDriver({{ $parcel->id }})">
                                                 <i class="bi bi-person-plus me-1"></i>
                                                 Assign Driver
-                                            </button>
+                                            </button> -->
                                             @endif
                                         </div>
                                         @else
@@ -1410,7 +1410,7 @@
             @endif
 
             <!-- Assign Driver Modal -->
-            <div class="modal fade" id="assignDriverModal" tabindex="-1" aria-labelledby="assignDriverModalLabel" aria-hidden="true" wire:ignore.self>
+           {{-- <div class="modal fade" id="assignDriverModal" tabindex="-1" aria-labelledby="assignDriverModalLabel" aria-hidden="true" wire:ignore.self>
                 <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                     <div class="modal-content">
                         <div class="modal-header">
@@ -1504,7 +1504,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>--}}
         </div>
         <!-- Responsive CSS -->
         <style>

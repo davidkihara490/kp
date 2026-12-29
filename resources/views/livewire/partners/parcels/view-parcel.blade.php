@@ -1168,135 +1168,134 @@
                 </div>
             </div>
         @endif
-        @if($showDriverVerificationModal)
-            <div class="modal fade show d-block" id="paymentModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">
-                                <i class="bi bi-cash-stack me-2"></i>
-                                Assign Driver
-                            </h5>
-                            <button type="button" class="btn-close" wire:click="closeDriverVerificationModal"></button>
-                        </div>
-                        <form wire:submit.prevent="verifyDriverCode">
-                            <div class="modal-body">
-                                <!-- Driver Information -->
-                                <div class="driver-info-card mb-4 p-3 bg-light rounded border">
-                                    <h6 class="text-primary mb-3">Selected Driver Information</h6>
-                                    @if($selectedDriver)
-                                        <div class="driver-details">
-                                            <div class="d-flex align-items-center mb-2">
-                                                <div class="driver-avatar me-3">
-                                                    @if($selectedDriver->profile_photo)
-                                                        <img src="{{ $selectedDriver->profile_photo }}"
-                                                            alt="{{ $selectedDriver->full_name }}" class="rounded-circle" width="50"
-                                                            height="50">
-                                                    @else
-                                                        <div class="avatar-placeholder bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle"
-                                                            style="width: 50px; height: 50px;">
-                                                            <i class="bi bi-person fs-4"></i>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                                <div>
-                                                    <h5 class="mb-1">{{ $selectedDriver->full_name }}</h5>
-                                                    <p class="mb-0 text-muted small">
-                                                        <i class="bi bi-telephone me-1"></i> {{ $selectedDriver->phone }}
-                                                    </p>
-                                                </div>
+        {{-- @if($showDriverVerificationModal)
+        <div class="modal fade show d-block" id="paymentModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-cash-stack me-2"></i>
+                            Assign Driver
+                        </h5>
+                        <button type="button" class="btn-close" wire:click="closeDriverVerificationModal"></button>
+                    </div>
+                    <form wire:submit.prevent="verifyDriverCode">
+                        <div class="modal-body">
+                            <div class="driver-info-card mb-4 p-3 bg-light rounded border">
+                                <h6 class="text-primary mb-3">Selected Driver Information</h6>
+                                @if($selectedDriver)
+                                <div class="driver-details">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="driver-avatar me-3">
+                                            @if($selectedDriver->profile_photo)
+                                            <img src="{{ $selectedDriver->profile_photo }}"
+                                                alt="{{ $selectedDriver->full_name }}" class="rounded-circle" width="50"
+                                                height="50">
+                                            @else
+                                            <div class="avatar-placeholder bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle"
+                                                style="width: 50px; height: 50px;">
+                                                <i class="bi bi-person fs-4"></i>
                                             </div>
-                                            <div class="row mt-2 small">
-                                                <div class="col-6">
-                                                    <span class="text-muted">Driver ID:</span>
-                                                    <span class="fw-medium ms-1">#{{ $selectedDriver->id }}</span>
-                                                </div>
-                                                <div class="col-6">
-                                                    <span class="text-muted">Status:</span>
-                                                    <span
-                                                        class="badge {{ $selectedDriver->is_available ? 'bg-success' : 'bg-warning' }} ms-1">
-                                                        {{ $selectedDriver->is_available ? 'Available' : 'Busy' }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            @if($selectedDriver->vehicle)
-                                                <div class="mt-2 pt-2 border-top">
-                                                    <div class="row">
-                                                        <div class="col-6">
-                                                            <span class="text-muted">Vehicle:</span>
-                                                            <span class="fw-medium ms-1">{{ $selectedDriver->vehicle->make ?? '' }}
-                                                                {{ $selectedDriver->vehicle->model ?? '' }}</span>
-                                                        </div>
-                                                        <div class="col-6">
-                                                            <span class="text-muted">Plate:</span>
-                                                            <span
-                                                                class="fw-medium ms-1">{{ $selectedDriver->vehicle->plate_number ?? 'N/A' }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
                                             @endif
                                         </div>
-                                    @else
-                                        <div class="text-center py-3">
-                                            <i class="bi bi-person-x fs-1 text-muted mb-2"></i>
-                                            <p class="mb-0 text-muted">No driver selected</p>
-                                            <small class="text-muted">Please select a driver first</small>
+                                        <div>
+                                            <h5 class="mb-1">{{ $selectedDriver->full_name }}</h5>
+                                            <p class="mb-0 text-muted small">
+                                                <i class="bi bi-telephone me-1"></i> {{ $selectedDriver->phone }}
+                                            </p>
                                         </div>
+                                    </div>
+                                    <div class="row mt-2 small">
+                                        <div class="col-6">
+                                            <span class="text-muted">Driver ID:</span>
+                                            <span class="fw-medium ms-1">#{{ $selectedDriver->id }}</span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted">Status:</span>
+                                            <span
+                                                class="badge {{ $selectedDriver->is_available ? 'bg-success' : 'bg-warning' }} ms-1">
+                                                {{ $selectedDriver->is_available ? 'Available' : 'Busy' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    @if($selectedDriver->vehicle)
+                                    <div class="mt-2 pt-2 border-top">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <span class="text-muted">Vehicle:</span>
+                                                <span class="fw-medium ms-1">{{ $selectedDriver->vehicle->make ?? '' }}
+                                                    {{ $selectedDriver->vehicle->model ?? '' }}</span>
+                                            </div>
+                                            <div class="col-6">
+                                                <span class="text-muted">Plate:</span>
+                                                <span class="fw-medium ms-1">{{ $selectedDriver->vehicle->plate_number
+                                                    ?? 'N/A' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
                                     @endif
                                 </div>
-                                <div class="code-input-section mb-3">
-                                    <label for="driverCode" class="form-label fw-medium">
-                                        <i class="bi bi-key me-1"></i>
-                                        Enter Driver Assignment Code
-                                    </label>
-                                    <div class="input-group">
-                                        <input type="text" class="form-control form-control-lg" id="driverCode"
-                                            wire:model="driver_code" placeholder="Enter 6-digit code" maxlength="6"
-                                            autocomplete="off">
-                                        <span class="input-group-text bg-light">
-                                            <i class="bi bi-shield-lock text-muted"></i>
-                                        </span>
-                                    </div>
-                                    @error('driver_code')
-                                        <span class="text-danger small mt-1">{{ $message }}</span>
-                                    @enderror
-                                    <div class="form-text">
-                                        <i class="bi bi-info-circle me-1"></i>
-                                        Enter the 6-digit code sent to the driver's phone
-                                    </div>
-                                    @if($driverVerificationError)
-                                        <div class="text-danger small mt-1">
-                                            {{ $driverVerificationError }}
-                                        </div>
-                                    @endif
+                                @else
+                                <div class="text-center py-3">
+                                    <i class="bi bi-person-x fs-1 text-muted mb-2"></i>
+                                    <p class="mb-0 text-muted">No driver selected</p>
+                                    <small class="text-muted">Please select a driver first</small>
                                 </div>
-                                <div class="alert alert-info py-2 small">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
-                                    This code is required to verify driver assignment. The driver should provide this code.
+                                @endif
+                            </div>
+                            <div class="code-input-section mb-3">
+                                <label for="driverCode" class="form-label fw-medium">
+                                    <i class="bi bi-key me-1"></i>
+                                    Enter Driver Assignment Code
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-lg" id="driverCode"
+                                        wire:model="driver_code" placeholder="Enter 6-digit code" maxlength="6"
+                                        autocomplete="off">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-shield-lock text-muted"></i>
+                                    </span>
                                 </div>
+                                @error('driver_code')
+                                <span class="text-danger small mt-1">{{ $message }}</span>
+                                @enderror
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Enter the 6-digit code sent to the driver's phone
+                                </div>
+                                @if($driverVerificationError)
+                                <div class="text-danger small mt-1">
+                                    {{ $driverVerificationError }}
+                                </div>
+                                @endif
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary"
-                                    wire:click="closeDriverVerificationModal">
-                                    <i class="bi bi-x me-1"></i>
-                                    Cancel
-                                </button>
-                                <button type="button" class="btn btn-primary" wire:click="verifyDriverCode">
-                                    <span wire:loading.remove wire:target="verifyDriverCode">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Verify & Issue
-                                    </span>
-                                    <span wire:loading wire:target="verifyDriverCode">
-                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                        Verifying...
-                                    </span>
-                                </button>
+                            <div class="alert alert-info py-2 small">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                This code is required to verify driver assignment. The driver should provide this code.
                             </div>
-                        </form>
-                    </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                wire:click="closeDriverVerificationModal">
+                                <i class="bi bi-x me-1"></i>
+                                Cancel
+                            </button>
+                            <button type="button" class="btn btn-primary" wire:click="verifyDriverCode">
+                                <span wire:loading.remove wire:target="verifyDriverCode">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Verify & Issue
+                                </span>
+                                <span wire:loading wire:target="verifyDriverCode">
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                    Verifying...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
-        @endif
+        </div>
+        @endif--}}
 
 
         @if($showPickUpModal)
@@ -1508,7 +1507,7 @@
 
         <!-- Assign Driver Modal -->
         @if($activeTab === 'overview' && !$parcel->driver)
-            <div class="modal fade" id="assignDriverModal" tabindex="-1" wire:ignore.self>
+            {{--<div class="modal fade" id="assignDriverModal" tabindex="-1" wire:ignore.self>
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
@@ -1529,7 +1528,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>--}}
         @endif
 
         <!-- Receipt Modal -->
@@ -1901,27 +1900,27 @@
                             </div>
                         </div>
                         <!-- <div class="modal-footer">
-                                        <button type="button" class="btn btn-outline-secondary" wire:click="closeReceiptModal">
-                                            <i class="bi bi-x me-2"></i>
-                                            Close
-                                        </button>
-                                        <button type="button" class="btn btn-success" wire:click="sendReceiptWhatsApp">
-                                            <i class="bi bi-whatsapp me-2"></i>
-                                            WhatsApp
-                                        </button>
-                                        <button type="button" class="btn btn-info text-white" wire:click="sendReceiptEmail">
-                                            <i class="bi bi-envelope me-2"></i>
-                                            Email
-                                        </button>
-                                        <button type="button" class="btn btn-primary" wire:click="sendReceiptSMS">
-                                            <i class="bi bi-chat-dots me-2"></i>
-                                            SMS
-                                        </button>
-                                        <button type="button" class="btn btn-secondary" wire:click="printReceipt">
-                                            <i class="bi bi-printer me-2"></i>
-                                            Print
-                                        </button>
-                                    </div> -->
+                                                <button type="button" class="btn btn-outline-secondary" wire:click="closeReceiptModal">
+                                                    <i class="bi bi-x me-2"></i>
+                                                    Close
+                                                </button>
+                                                <button type="button" class="btn btn-success" wire:click="sendReceiptWhatsApp">
+                                                    <i class="bi bi-whatsapp me-2"></i>
+                                                    WhatsApp
+                                                </button>
+                                                <button type="button" class="btn btn-info text-white" wire:click="sendReceiptEmail">
+                                                    <i class="bi bi-envelope me-2"></i>
+                                                    Email
+                                                </button>
+                                                <button type="button" class="btn btn-primary" wire:click="sendReceiptSMS">
+                                                    <i class="bi bi-chat-dots me-2"></i>
+                                                    SMS
+                                                </button>
+                                                <button type="button" class="btn btn-secondary" wire:click="printReceipt">
+                                                    <i class="bi bi-printer me-2"></i>
+                                                    Print
+                                                </button>
+                                            </div> -->
                     </div>
                 </div>
             </div>
