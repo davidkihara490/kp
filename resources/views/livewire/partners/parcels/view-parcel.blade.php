@@ -221,6 +221,12 @@
                                                             @endif
                                                         </td>
                                                     </tr>
+                                                    <tr>
+                                                        <th>PickUp Capacity</th>
+                                                        <td>
+                                                            {{ $parcel->senderPickUpDropOffPoint->capacity ?? 'N/A' }}
+                                                        </td>
+                                                    </tr>
                                                 </table>
                                             </div>
                                             <div class="col-md-6">
@@ -282,6 +288,12 @@
                                                             @else
                                                                 N/A
                                                             @endif
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Drop Off Point Capacity</th>
+                                                        <td>
+                                                            {{ $parcel->deliveryStation->capacity ?? 'N/A' }}
                                                         </td>
                                                     </tr>
                                                 </table>
@@ -1889,27 +1901,27 @@
                             </div>
                         </div>
                         <!-- <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" wire:click="closeReceiptModal">
-                                        <i class="bi bi-x me-2"></i>
-                                        Close
-                                    </button>
-                                    <button type="button" class="btn btn-success" wire:click="sendReceiptWhatsApp">
-                                        <i class="bi bi-whatsapp me-2"></i>
-                                        WhatsApp
-                                    </button>
-                                    <button type="button" class="btn btn-info text-white" wire:click="sendReceiptEmail">
-                                        <i class="bi bi-envelope me-2"></i>
-                                        Email
-                                    </button>
-                                    <button type="button" class="btn btn-primary" wire:click="sendReceiptSMS">
-                                        <i class="bi bi-chat-dots me-2"></i>
-                                        SMS
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" wire:click="printReceipt">
-                                        <i class="bi bi-printer me-2"></i>
-                                        Print
-                                    </button>
-                                </div> -->
+                                        <button type="button" class="btn btn-outline-secondary" wire:click="closeReceiptModal">
+                                            <i class="bi bi-x me-2"></i>
+                                            Close
+                                        </button>
+                                        <button type="button" class="btn btn-success" wire:click="sendReceiptWhatsApp">
+                                            <i class="bi bi-whatsapp me-2"></i>
+                                            WhatsApp
+                                        </button>
+                                        <button type="button" class="btn btn-info text-white" wire:click="sendReceiptEmail">
+                                            <i class="bi bi-envelope me-2"></i>
+                                            Email
+                                        </button>
+                                        <button type="button" class="btn btn-primary" wire:click="sendReceiptSMS">
+                                            <i class="bi bi-chat-dots me-2"></i>
+                                            SMS
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" wire:click="printReceipt">
+                                            <i class="bi bi-printer me-2"></i>
+                                            Print
+                                        </button>
+                                    </div> -->
                     </div>
                 </div>
             </div>
