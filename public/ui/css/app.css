@@ -1564,6 +1564,14 @@ footer::before {
         padding-top: 70px;
     }
 
+    .navbar,
+    .navbar>.container,
+    .navbar>.container-fluid {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+    }
+
     .hero-content h1 {
         font-size: 1.8rem;
     }
@@ -1833,6 +1841,7 @@ footer::before {
         opacity: 0;
         transform: translateY(-10px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
