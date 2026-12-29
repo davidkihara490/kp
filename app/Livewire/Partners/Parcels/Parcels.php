@@ -19,7 +19,6 @@ use Livewire\WithPagination;
 class Parcels extends Component
 {
     use WithPagination;
-
     protected $paginationTheme = 'bootstrap';
 
     #[Url]
@@ -195,9 +194,10 @@ class Parcels extends Component
 
         // Transport partner
         if ($this->loggedUser->partner?->partner_type === 'transport') {
-            return $query->whereHas('parcelPayouts', function (Builder $q) {
-                $q->where('partner_id', $this->loggedUser->partner->id);
-            });
+            // return $query->whereHas('parcelPayouts', function (Builder $q) {
+            //     $q->where('partner_id', $this->loggedUser->partner->id);
+            // });
+            return $query->where('partner_id', $this->loggedUser->partner->id);
         }
 
         // Pickup / drop-off partner owner
