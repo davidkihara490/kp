@@ -55,7 +55,7 @@
                         </div>
                         <div class="flex-grow-1 ms-3">
                             <h5>Email Support</h5>
-                            <p>karibuparcels@gmail.com<br>
+                            <p>hello@pudo.express<br>
                                 <small class="opacity-75">Response within 2 hours</small>
                             </p>
                         </div>
@@ -96,9 +96,9 @@
                     </div>
 
                     <div class="social-icons mt-4">
-                        <a target="_blank" href="https://www.facebook.com/karibuparcels"><i class="bi bi-facebook"></i></a>
-                        <a target="_blank" href="https://www.instagram.com/karibuparcels/"><i class="bi bi-instagram"></i></a>
-                        <a target="_blank" href="https://www.tiktok.com/@karibuparcels"><i class="bi bi-tiktok"></i></a>
+                        <a target="_blank" href="https://www.facebook.com/pudoexpressafrica"><i class="bi bi-facebook"></i></a>
+                        <a target="_blank" href="https://www.instagram.com/pudoexpressafrica/"><i class="bi bi-instagram"></i></a>
+                        <a target="_blank" href="https://www.tiktok.com/@pudoexpressafrica"><i class="bi bi-tiktok"></i></a>
                     </div>
                 </div>
             </div>

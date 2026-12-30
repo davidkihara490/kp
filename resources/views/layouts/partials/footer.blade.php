@@ -5,19 +5,25 @@
                 <h4 class="mb-3">
                     <a class="navbar-brand d-flex align-items-center" href="{{ url('/') }}" style="color:white;">
                         <div class="logo-container me-2">
-                            <img src="{{ asset('logo.jpeg') }}" alt="{{ config('app.name') }}" height="45" style="border-radius: 10px;" onerror="this.src='https://placehold.co/45x45/008f40/white?text=KP'">
+                            <img src="{{ asset('logo.jpeg') }}" alt="{{ config('app.name') }}" height="45"
+                                style="border-radius: 10px;"
+                                onerror="this.src='https://placehold.co/45x45/008f40/white?text=KP'">
                         </div>
                         <div class="brand-text">
                             <span class="fw-bold fs-5">{{ config('app.name') }}</span>
-                            <small class="d-block text-muted" style="font-size: 0.75rem;">Send your parcel anywhere in Kenya, from wherever you are.</small>
+                            <small class="d-block text-muted" style="font-size: 0.75rem;">Send your parcel anywhere in
+                                Kenya, from wherever you are.</small>
                         </div>
                     </a>
                 </h4>
-                <p class="opacity-75">Your trusted partner for fast, reliable, and secure courier services across Kenya.</p>
+                <p class="opacity-75">Your trusted partner for fast, reliable, and secure courier services across Kenya.
+                </p>
                 <div class="social-icons">
-                    <a target="_blank" href="https://www.facebook.com/karibuparcels"><i class="bi bi-facebook"></i></a>
-                    <a target="_blank" href="https://www.instagram.com/karibuparcels/"><i class="bi bi-instagram"></i></a>
-                    <a target="_blank" href="https://www.tiktok.com/@karibuparcels"><i class="bi bi-tiktok"></i></a>
+                    <a target="_blank" href="https://www.facebook.com/pudoexpressafrica"><i
+                            class="bi bi-facebook"></i></a>
+                    <a target="_blank" href="https://www.instagram.com/pudoexpressafrica/"><i
+                            class="bi bi-instagram"></i></a>
+                    <a target="_blank" href="https://www.tiktok.com/@pudoexpressafrica"><i class="bi bi-tiktok"></i></a>
                 </div>
             </div>
 
